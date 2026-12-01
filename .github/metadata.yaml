@@ -1,0 +1,8 @@
+description: "Platform-independent clock domains, duration-backed instants, and typed deadlines for Swift."
+topics:
+  - primitives
+  - clock
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: atoms
