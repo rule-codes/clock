@@ -1,0 +1,51 @@
+import Clock_Rate_Limiter
+import Rate
+import Testing
+
+extension `Rate Tests` {
+    @Suite(.serialized)
+    struct Performance {}
+}
+
+extension `Rate Tests`.Performance {
+    static let keys = 1_000_000
+
+    /// Fewer in a build that is not optimised, which measures nothing worth reading.
+    static var decisions: Int {
+        #if DEBUG
+            200_000
+        #else
+            8_000_000
+        #endif
+    }
+
+    static func limits() throws -> [Rate.Limit] {
+        try [Rate.Limit(5, per: .seconds(60)), Rate.Limit(100, per: .seconds(3600))]
+    }
+
+    static func report(_ name: String, _ count: Int, in elapsed: Duration) {
+        let seconds = Double(elapsed.attoseconds) / 1e18
+        let rate = (Double(count) / seconds).rounded()
+        let each = (seconds / Double(count) * 1e9).rounded()
+        print("benchmark: \(name): \(count) decisions in \(seconds) s: \(Int(rate)) decisions a second, \(Int(each)) ns each")
+    }
+
+    @Test(arguments: [1, 8])
+    func `decisions a second by a limiter that holds a million keys, through its lock and a real clock`(tasks: Int) async throws {
+        let limiter = Rate.Limiter<UInt64, ContinuousClock>(try Self.limits(), clock: ContinuousClock())
+        for key in Array(0..<UInt64(Self.keys)) { _ = limiter.attempt(for: key) }
+        #expect(limiter.count == Self.keys)
+        let share = Self.decisions / tasks
+        let elapsed = await ContinuousClock().measure {
+            await withTaskGroup(of: Void.self) { group in
+                for task in Array(0..<tasks) {
+                    group.addTask {
+                        var dice = Dice(seed: UInt64(task))
+                        for _ in 0..<share { _ = limiter.attempt(for: UInt64.random(in: 0..<UInt64(Self.keys), using: &dice)) }
+                    }
+                }
+            }
+        }
+        Self.report("limiter, 2 limits, \(Self.keys) keys, \(tasks) task(s)", share * tasks, in: elapsed)
+    }
+}
