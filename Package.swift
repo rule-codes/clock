@@ -14,6 +14,9 @@ let package = Package(
     products: [
         .library(name: "Clock", targets: ["Clock"]),
         .library(name: "Clock Concurrency", targets: ["Clock Concurrency"]),
+        .library(name: "Clock Rate Limiter", targets: ["Clock Rate Limiter"]),
+        .library(name: "Clock Interposed", targets: ["Clock Interposed"]),
+        .library(name: "Clock Interposed Interposition", type: .dynamic, targets: ["Clock Interposed Interposition"]),
     ],
     dependencies: [
         .package(
@@ -23,8 +26,58 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
+        .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/lock", branch: "main"),
+        .package(url: "https://github.com/rule-codes/rate", branch: "main"),
     ],
     targets: [
+        .target(
+            name: "Clock Rate Limiter",
+            dependencies: [
+                .target(name: "Clock Concurrency"),
+                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Lock", package: "lock"),
+                .product(name: "Rate", package: "rate"),
+            ],
+            path: "Sources/Clock Rate Limiter"
+        ),
+        .testTarget(
+            name: "Clock Rate Limiter Tests",
+            dependencies: [
+                .target(name: "Clock Rate Limiter")
+            ],
+            path: "Tests/Clock Rate Limiter Tests"
+        ),
+        .target(
+            name: "Clock Interposed",
+            dependencies: [
+                .target(name: "Clock Concurrency"),
+                .product(name: "Lock", package: "lock"),
+                .product(name: "Rate", package: "rate"),
+                .product(name: "Tagged", package: "tagged"),
+                .product(name: "Time", package: "time"),
+            ],
+            path: "Sources/Clock Interposed"
+        ),
+        .target(
+            name: "Clock Interposed Interposition",
+            path: "Sources/Clock Interposed Interposition"
+        ),
+        .executableTarget(
+            name: "Clock Interposed Fixture",
+            dependencies: [
+                .target(name: "Clock Interposed")
+            ],
+            path: "Tests/Clock Interposed Fixture"
+        ),
+        .testTarget(
+            name: "Clock Interposed Tests",
+            dependencies: [
+                .target(name: "Clock Interposed"),
+                .target(name: "Clock Interposed Fixture"),
+            ],
+            path: "Tests/Clock Interposed Tests"
+        ),
         .target(
             name: "Clock",
             dependencies: [
