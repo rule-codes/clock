@@ -10,7 +10,7 @@
         /// A decision reads the clock and changes the table inside the lock and never suspends, so of attempts
         /// that arrive together no two take the same unit. The same limiter serves a server that refuses and a
         /// caller that waits its turn under someone else's limit.
-        public final class Limiter<Key: Hashable & Sendable, Timer: Clock.Nonsending>: Sendable where Timer.Duration == Duration {
+        public final class Limiter<Key: Hashable & Sendable, Timer: Clock.Nonsending>: Sendable where Timer.Duration == Swift.Duration {
             /// The clock decisions are made at and waits sleep on.
             public let clock: Timer
 
@@ -59,7 +59,7 @@
 
         /// Refuses every attempt for `key` for `duration` from now, as a server's `Retry-After` asks.
         @inlinable
-        public func hold(_ key: Key, for duration: Duration) {
+        public func hold(_ key: Key, for duration: Swift.Duration) {
             table.withLock { table in
                 let now = clock.now
                 table.hold(key, until: now.advanced(by: duration), at: now)

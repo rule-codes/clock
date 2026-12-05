@@ -38,7 +38,7 @@
             }
         }
 
-        static func at(_ duration: Duration) -> Clock.Interposed.Instant { .origin.advanced(by: duration) }
+        static func at(_ duration: Swift.Duration) -> Clock.Interposed.Instant { .origin.advanced(by: duration) }
 
         static func clock() {
             let before = readings()
@@ -80,7 +80,7 @@
             line("unmoved", clock.elapsed == .seconds(1) && moved == readings())
             attempt("same") { () throws(Clock.Interposed.Error) in try clock.advance(by: .zero) }
             attempt("cut") { () throws(Clock.Interposed.Error) in
-                try clock.advance(by: .seconds(1) + .nanoseconds(5) + Duration(secondsComponent: 0, attosecondsComponent: 999_999_999))
+                try clock.advance(by: .seconds(1) + .nanoseconds(5) + Swift.Duration(secondsComponent: 0, attosecondsComponent: 999_999_999))
             }
             line("whole", clock.elapsed == .seconds(2) + .nanoseconds(5))
             attempt("other") { () throws(Clock.Interposed.Error) in

@@ -6,8 +6,8 @@ enum `Clock.Hosted Tests` {}
 
 extension `Clock.Hosted Tests` {
     final class Host: Sendable {
-        let elapsed = Mutex(Duration.zero)
-        let timers = Mutex<[(delay: Duration, fire: @Sendable () -> Void)]>([])
+        let elapsed = Mutex(Swift.Duration.zero)
+        let timers = Mutex<[(delay: Swift.Duration, fire: @Sendable () -> Void)]>([])
         let scheduled: AsyncStream<Void>
         let continuation: AsyncStream<Void>.Continuation
 

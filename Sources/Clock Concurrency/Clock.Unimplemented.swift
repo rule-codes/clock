@@ -16,7 +16,7 @@ extension Clock.Unimplemented {
     nonisolated(nonsending)
         public func sleep(
             until deadline: Instant,
-            tolerance: Duration? = nil
+            tolerance: Swift.Duration? = nil
         ) async throws
     {
         preconditionFailure(

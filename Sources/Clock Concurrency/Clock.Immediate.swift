@@ -20,7 +20,7 @@ extension Clock.Immediate {
         state.withLock { $0.now }
     }
 
-    public var minimumResolution: Duration {
+    public var minimumResolution: Swift.Duration {
         get { state.withLock { $0.minimumResolution } }
         set { state.withLock { $0.minimumResolution = newValue } }
     }

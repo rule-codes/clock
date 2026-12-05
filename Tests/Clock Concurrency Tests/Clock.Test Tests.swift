@@ -27,7 +27,7 @@ extension `Clock.Test Tests` {
                     }
 
                 case .existential, .erased:
-                    let clock: any Clock.Nonsending<Duration> = reach == .erased ? Clock.`Any`(test) : test
+                    let clock: any Clock.Nonsending<Swift.Duration> = reach == .erased ? Clock.`Any`(test) : test
                     task = Task.immediate { @MainActor in
                         for _ in 0..<3 {
                             try await clock.sleep(for: .milliseconds(140))
@@ -73,7 +73,7 @@ extension `Clock.Test Tests` {
                     task = Task.immediate { try await sleeper.sleep(on: test, times: 3) }
 
                 case .existential:
-                    let clock: any Clock.Nonsending<Duration> = test
+                    let clock: any Clock.Nonsending<Swift.Duration> = test
                     task = Task.immediate { try await sleeper.sleep(on: clock, times: 3) }
 
                 case .erased:
@@ -117,7 +117,7 @@ final class Ticks {
 actor Sleeper {
     var count = 0
 
-    func sleep(on clock: some Clock.Nonsending<Duration>, times: Int) async throws {
+    func sleep(on clock: some Clock.Nonsending<Swift.Duration>, times: Int) async throws {
         for _ in 0..<times {
             try await clock.sleep(until: clock.now.advanced(by: .seconds(1)), tolerance: nil)
             count += 1

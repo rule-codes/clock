@@ -10,12 +10,12 @@ extension Clock {
     /// `elapsed` answers how long the host has been running; `schedule` asks the host to call a closure back after
     /// a duration. A sleep that is cancelled wakes when its timer fires, not before, and then throws.
     public final class Hosted: _Concurrency::Clock, Sendable {
-        private let elapsed: @Sendable () -> Duration
-        private let schedule: @Sendable (Duration, @escaping @Sendable () -> Void) -> Void
+        private let elapsed: @Sendable () -> Swift.Duration
+        private let schedule: @Sendable (Swift.Duration, @escaping @Sendable () -> Void) -> Void
 
         public init(
-            elapsed: @escaping @Sendable () -> Duration,
-            schedule: @escaping @Sendable (Duration, @escaping @Sendable () -> Void) -> Void
+            elapsed: @escaping @Sendable () -> Swift.Duration,
+            schedule: @escaping @Sendable (Swift.Duration, @escaping @Sendable () -> Void) -> Void
         ) {
             self.elapsed = elapsed
             self.schedule = schedule

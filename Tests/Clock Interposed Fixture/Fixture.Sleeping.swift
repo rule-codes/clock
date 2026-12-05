@@ -51,7 +51,7 @@
             line("unfrozen", clock.now == .origin)
             nap("early", until: 100, on: clock, into: wakes)
             clock.freeze()
-            let erased: any _Concurrency.Clock<Duration> = clock
+            let erased: any _Concurrency.Clock<Swift.Duration> = clock
             _ = Task.immediate { @MainActor in
                 do {
                     try await erased.sleep(for: .milliseconds(300))

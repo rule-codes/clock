@@ -8,7 +8,7 @@ private struct NoncopyableDomain: ~Copyable {}
 private func sendable<T: Sendable>(_ value: T) -> T { value }
 
 @Test func `Clock instant is exactly the tagged coordinate`() {
-    let coordinate = Time.Coordinate(offset: .seconds(5))
+    let coordinate = Time.Coordinate.offset(.seconds(5))
     let tagged = Tagged<Clock.Continuous, Time.Coordinate>(_unchecked: coordinate)
     let instant: Clock.Continuous.Instant = tagged
     let sameTagged: Tagged<Clock.Continuous, Time.Coordinate> = instant

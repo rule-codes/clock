@@ -23,7 +23,7 @@ extension `Rate Tests`.Performance {
         try [Rate.Limit(5, per: .seconds(60)), Rate.Limit(100, per: .seconds(3600))]
     }
 
-    static func report(_ name: String, _ count: Int, in elapsed: Duration) {
+    static func report(_ name: String, _ count: Int, in elapsed: Swift.Duration) {
         let seconds = Double(elapsed.attoseconds) / 1e18
         let rate = (Double(count) / seconds).rounded()
         let each = (seconds / Double(count) * 1e9).rounded()

@@ -45,7 +45,7 @@ extension Clock.Interposed {
     // swift-linter:disable:next compound identifier
     // REASON: Swift.Clock requires minimumResolution by this name.
     /// One nanosecond, what the clock counts in.
-    public var minimumResolution: Duration { .nanoseconds(1) }
+    public var minimumResolution: Swift.Duration { .nanoseconds(1) }
 
     /// Moves the frozen clock on until it stands at `deadline`, cut to whole nanoseconds, and resumes every sleep
     /// this reaches. Fails with `.running` before the freeze, `.backwards` for a deadline before `now` and `.beyond`
@@ -89,7 +89,7 @@ extension Clock.Interposed {
     /// each as the one before it resumes on its own actor. A task cancelled before or while it sleeps throws
     /// `CancellationError` at once, the clock unmoved. The tolerance is not used.
     nonisolated(nonsending)
-        public func sleep(until deadline: Instant, tolerance: Duration? = nil) async throws(CancellationError)
+        public func sleep(until deadline: Instant, tolerance: Swift.Duration? = nil) async throws(CancellationError)
     {
         let caller: (any Actor)? = #isolation
         if let actor = caller {
