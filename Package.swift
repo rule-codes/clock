@@ -19,6 +19,7 @@ let package = Package(
         .library(name: "Clock Interposed Interposition", type: .dynamic, targets: ["Clock Interposed Interposition"]),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/diagnostic", branch: "main"),
         .package(
             url: "https://github.com/rule-codes/point",
             branch: "main",
@@ -102,6 +103,7 @@ let package = Package(
                 .target(name: "Clock"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
+                .product(name: "Diagnostic Test Support", package: "diagnostic"),
             ],
             path: "Tests/Clock Tests"
         ),
