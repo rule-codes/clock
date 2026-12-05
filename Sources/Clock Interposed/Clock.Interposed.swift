@@ -37,7 +37,7 @@ extension Clock.Interposed {
     public func freeze() { library.freeze() }
 
     /// How far the clock was moved on since it was frozen, in whole nanoseconds; zero before the freeze.
-    public var elapsed: Duration { .nanoseconds(library.elapsed()) }
+    public var elapsed: Swift::Duration { .nanoseconds(library.elapsed()) }
 
     /// Where the clock stands: `elapsed` from `Instant.origin`, the freeze.
     public var now: Instant { .origin.advanced(by: elapsed) }
@@ -45,7 +45,7 @@ extension Clock.Interposed {
     // swift-linter:disable:next compound identifier
     // REASON: Swift.Clock requires minimumResolution by this name.
     /// One nanosecond, what the clock counts in.
-    public var minimumResolution: Swift.Duration { .nanoseconds(1) }
+    public var minimumResolution: Swift::Duration { .nanoseconds(1) }
 
     /// Moves the frozen clock on until it stands at `deadline`, cut to whole nanoseconds, and resumes every sleep
     /// this reaches. Fails with `.running` before the freeze, `.backwards` for a deadline before `now` and `.beyond`
@@ -55,13 +55,13 @@ extension Clock.Interposed {
     }
 
     /// `advance(to:)` of `now` moved on by `duration`.
-    public func advance(by duration: Duration) throws(Error) {
+    public func advance(by duration: Swift::Duration) throws(Error) {
         let (sum, over) = try Self.nanoseconds(elapsed).addingReportingOverflow(try Self.nanoseconds(duration))
         guard !over else { throw .beyond }
         try advance(toElapsed: .nanoseconds(sum))
     }
 
-    func advance(toElapsed target: Duration) throws(Error) {
+    func advance(toElapsed target: Swift::Duration) throws(Error) {
         guard frozen else { throw .running }
         let wanted = try Self.nanoseconds(target)
         let now = library.elapsed()
@@ -70,7 +70,7 @@ extension Clock.Interposed {
     }
 
     /// A duration as whole nanoseconds, the rest cut; `.backwards` below zero and `.beyond` past what fits.
-    static func nanoseconds(_ duration: Duration) throws(Error) -> UInt64 {
+    static func nanoseconds(_ duration: Swift::Duration) throws(Error) -> UInt64 {
         let (seconds, attoseconds) = duration.components
         guard seconds >= 0, attoseconds >= 0 else { throw .backwards }
         let (whole, wide) = UInt64(seconds).multipliedReportingOverflow(by: 1_000_000_000)
@@ -89,7 +89,7 @@ extension Clock.Interposed {
     /// each as the one before it resumes on its own actor. A task cancelled before or while it sleeps throws
     /// `CancellationError` at once, the clock unmoved. The tolerance is not used.
     nonisolated(nonsending)
-        public func sleep(until deadline: Instant, tolerance: Swift.Duration? = nil) async throws(CancellationError)
+        public func sleep(until deadline: Instant, tolerance: Swift::Duration? = nil) async throws(CancellationError)
     {
         let caller: (any Actor)? = #isolation
         if let actor = caller {
