@@ -14,9 +14,13 @@ let package = Package(
     products: [
         .library(name: "Clock", targets: ["Clock"]),
         .library(name: "Clock Concurrency", targets: ["Clock Concurrency"]),
+        .library(name: "Clock Dependency", targets: ["Clock Dependency"]),
         .library(name: "Clock Rate Limiter", targets: ["Clock Rate Limiter"]),
         .library(name: "Clock Interposed", targets: ["Clock Interposed"]),
         .library(name: "Clock Interposed Interposition", type: .dynamic, targets: ["Clock Interposed Interposition"]),
+    ],
+    traits: [
+        .trait(name: "Dependency", description: "Clock Dependency: the keys `clock` and `continuousClock` of the dependency values")
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/compiler", branch: "main"),
@@ -25,6 +29,7 @@ let package = Package(
             branch: "main",
             traits: ["Affine"]
         ),
+        .package(url: "https://github.com/rule-codes/dependency", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
@@ -106,6 +111,22 @@ let package = Package(
                 .product(name: "Compiler Test Support", package: "compiler"),
             ],
             path: "Tests/Clock Tests"
+        ),
+        .target(
+            name: "Clock Dependency",
+            dependencies: [
+                .target(name: "Clock Concurrency"),
+                .product(name: "Dependency", package: "dependency"),
+            ],
+            path: "Sources/Clock Dependency"
+        ),
+        .testTarget(
+            name: "Clock Dependency Tests",
+            dependencies: [
+                .target(name: "Clock Dependency"),
+                .product(name: "Dependency Test Support", package: "dependency"),
+            ],
+            path: "Tests/Clock Dependency Tests"
         ),
         .testTarget(
             name: "Clock Concurrency Tests",
