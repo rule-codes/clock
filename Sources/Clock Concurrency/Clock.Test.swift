@@ -30,13 +30,6 @@ extension Clock {
 extension Clock.Test {
     public typealias Duration = Swift::Duration
     public typealias Instant = Tagged<Clock.Test, Time.Instant>
-
-    struct State: Sendable {
-        var now: Instant
-        var minimumResolution: Duration
-        var nextID: UInt64
-        var suspensions: [Entry]
-    }
 }
 
 extension Clock.Test {

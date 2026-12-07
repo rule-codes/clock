@@ -78,7 +78,7 @@
             line("order", wakes.lines.joined(separator: ","))
 
             wakes.lines = []
-            (0..<20).forEach { nap("m\($0)", until: 500, on: clock, into: wakes) }
+            for element in 0..<20 { nap("m\(element)", until: 500, on: clock, into: wakes) }
             await step(500)
             line("many", wakes.lines == (0..<20).map { "m\($0)@500" })
 

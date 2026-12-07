@@ -45,8 +45,10 @@
                 switch decision.verdict {
                 case .admitted:
                     return decision
+
                 case .impossible:
                     throw .impossible
+
                 case .refused(let retry):
                     do {
                         try await clock.sleep(until: retry, tolerance: nil)
