@@ -5,15 +5,12 @@ import _Concurrency
 
 extension Clock {
     public final class Test: Clock.Nonsending, Sendable {
-        private let state: Mutex<State>
+        private let suspensions: Suspensions<Instant>
+        private let resolution: Mutex<Duration>
 
         public init(now: Instant = .init(Time.Instant(secondsSinceUnixEpoch: 0))) {
-            self.state = Mutex(
-                State(
-                    timeline: Timeline(now: now),
-                    minimumResolution: .zero
-                )
-            )
+            self.suspensions = Suspensions(now: now)
+            self.resolution = Mutex(.zero)
         }
     }
 }
@@ -25,12 +22,12 @@ extension Clock.Test {
 
 extension Clock.Test {
     public var now: Instant {
-        state.withLock { $0.timeline.now }
+        suspensions.now
     }
 
     public var minimumResolution: Duration {
-        get { state.withLock { $0.minimumResolution } }
-        set { state.withLock { $0.minimumResolution = newValue } }
+        get { resolution.withLock { $0 } }
+        set { resolution.withLock { $0 = newValue } }
     }
 
     nonisolated(nonsending)
@@ -39,43 +36,7 @@ extension Clock.Test {
             tolerance: Duration? = nil
         ) async throws
     {
-        if Task.isCancelled { throw CancellationError() }
-        let caller: (any Actor)? = #isolation
-        guard let isolation = caller else {
-            preconditionFailure(
-                """
-                'Clock.Test' cannot sleep in nonisolated contexts because it cannot be deterministically \
-                tested. Call 'sleep' from actor-isolated code.
-                """
-            )
-        }
-
-        let place = state.withLock { $0.timeline.reserve() }
-
-        let acknowledgement = await withTaskCancellationHandler(
-            operation: {
-                await withCheckedContinuation { (continuation: CheckedContinuation<Acknowledgement?, Never>) in
-                    let resumeImmediately = state.withLock { state -> Bool in
-                        guard !Task.isCancelled, deadline > state.timeline.now else { return true }
-                        state.timeline.insert(
-                            State.Entry(isolation: isolation, continuation: continuation),
-                            at: deadline,
-                            place: place
-                        )
-                        return false
-                    }
-                    if resumeImmediately {
-                        continuation.resume(returning: nil)
-                    }
-                }
-            },
-            onCancel: {
-                state.withLock { $0.timeline.remove(place) }?.continuation.resume(returning: nil)
-            }
-        )
-        defer { acknowledgement?.continuation.resume() }
-
-        if Task.isCancelled { throw CancellationError() }
+        try await suspensions.wait(until: deadline) { now in deadline <= now }
     }
 
     public func advance(by duration: Duration = .zero) async {
@@ -84,30 +45,17 @@ extension Clock.Test {
     }
 
     public func advance(to deadline: Instant) async {
-        while let entry = state.withLock({ state -> State.Entry? in
-            precondition(deadline >= state.timeline.now, "A test clock cannot move backwards")
-            return state.timeline.advance(to: deadline)
-        }) {
-            await wake(entry, on: entry.isolation)
-        }
+        precondition(deadline >= suspensions.now, "A test clock cannot move backwards")
+        await suspensions.advance(to: deadline)
     }
 
     public func run() async {
-        while let deadline = state.withLock({ $0.timeline.next }) {
+        while let deadline = suspensions.next {
             await advance(to: deadline)
         }
     }
 
     public func checkSuspension() throws(Suspension.Error) {
-        let hasActive = state.withLock { !$0.timeline.isEmpty }
-        guard !hasActive else {
-            throw Suspension.Error()
-        }
-    }
-
-    private func wake(_ entry: State.Entry, on isolation: isolated any Actor) async {
-        await withCheckedContinuation { (advancement: CheckedContinuation<Void, Never>) in
-            entry.continuation.resume(returning: Acknowledgement(continuation: advancement))
-        }
+        try suspensions.checkSuspension()
     }
 }
