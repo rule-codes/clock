@@ -6,9 +6,7 @@ import _Concurrency
 extension Clock.Test {
 
     struct State: Sendable {
-        var now: Instant
+        var timeline: Timeline<Instant, Entry>
         var minimumResolution: Duration
-        var nextID: UInt64
-        var suspensions: [Entry]
     }
 }
