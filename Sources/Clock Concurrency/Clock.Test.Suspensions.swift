@@ -2,11 +2,6 @@ import Synchronization
 import _Concurrency
 
 extension Clock.Test {
-    /// The sleeps that wait on a test clock, for any instant: what `Clock.Test` is made of.
-    ///
-    /// A sleep remembers the actor it was called from. An advance resumes each sleep that is due, in deadline order,
-    /// on that actor, and waits until the sleeper has run up to its next suspension. A clock of another instant or
-    /// duration than `Clock.Test`'s holds one of these and decides itself what its `now` is and which sleep waits.
     public final class Suspensions<Instant: Comparable & Sendable>: Sendable {
         private let timeline: Mutex<Timeline<Instant, Entry>>
 
@@ -17,12 +12,10 @@ extension Clock.Test {
 }
 
 extension Clock.Test.Suspensions {
-    /// The latest instant an advance has reached.
     public var now: Instant {
         timeline.withLock { $0.now }
     }
 
-    /// The earliest deadline a sleep waits for.
     public var next: Instant? {
         timeline.withLock { $0.next }
     }
@@ -31,10 +24,6 @@ extension Clock.Test.Suspensions {
         timeline.withLock { $0.isEmpty }
     }
 
-    /// Waits on the caller's actor until an advance reaches `deadline`.
-    ///
-    /// `due` reads `now` and answers whether the sleep returns at once and does not wait. It runs together with the
-    /// start of the wait, so no advance comes between the two.
     nonisolated(nonsending)
         public func wait(
             until deadline: Instant,
@@ -81,7 +70,6 @@ extension Clock.Test.Suspensions {
         if Task.isCancelled { throw CancellationError() }
     }
 
-    /// Wakes each sleep due by `target`, earliest deadline first, and moves `now` there, never backwards.
     public func advance(to target: Instant) async {
         while let entry = timeline.withLock({ $0.advance(to: target) }) {
             await wake(entry, on: entry.isolation)
@@ -94,8 +82,6 @@ extension Clock.Test.Suspensions {
         }
     }
 
-    /// Resumes `entry` and returns once its sleep has returned. It runs on the sleeper's actor, `isolation`, so that
-    /// is once the sleeper has suspended again or finished, since it holds the actor until then.
     private func wake(_ entry: Entry, on isolation: isolated any Actor) async {
         await withCheckedContinuation { (advancement: CheckedContinuation<Void, Never>) in
             entry.continuation.resume(returning: Clock.Test.Acknowledgement(continuation: advancement))
