@@ -1,8 +1,8 @@
 public import _Concurrency
 
 extension Clock {
-    public struct `Any`<D: DurationProtocol & Hashable>: Clock.Nonsending, Sendable {
-        public struct Instant: InstantProtocol, Sendable {
+    @frozen public struct `Any`<D: DurationProtocol & Hashable>: Clock.Nonsending, Sendable {
+        @frozen public struct Instant: InstantProtocol, Sendable {
             fileprivate let box: any Clock.InstantBox<D>
         }
 
@@ -14,7 +14,6 @@ extension Clock {
 
         public var minimumResolution: D { _minimumResolution() }
 
-        /// Wraps `clock`, whose sleeps keep the caller's actor (``Clock/Nonsending``).
         public init<C: Clock.Nonsending>(_ clock: C)
         where C.Duration == D, C: Sendable, C.Instant: Sendable {
             self._now = { Instant(box: Instant.Box(clock.now)) }
@@ -58,7 +57,7 @@ extension Clock.`Any`.Instant {
 }
 
 extension Clock {
-    fileprivate protocol InstantBox<D>: Sendable {
+    @usableFromInline internal protocol InstantBox<D>: Sendable {
         associatedtype D: DurationProtocol & Hashable
         func advanced(by duration: D) -> any Clock.InstantBox<D>
         func duration(to other: any Clock.InstantBox<D>) -> D

@@ -3,7 +3,6 @@
     import Dependency
 
     extension Clock {
-        /// The key of `Dependency.Values.clock`.
         internal enum Key: Dependency.Key {
         }
     }

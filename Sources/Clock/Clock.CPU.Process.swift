@@ -1,7 +1,6 @@
 extension Clock.CPU {
 
-    /// The processor time the whole process has spent.
-    public enum Process {}
+    @frozen public enum Process {}
 }
 
 extension Clock.CPU.Process {

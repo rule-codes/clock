@@ -45,8 +45,6 @@ extension `Clock.Test Tests` {
             }
         }
 
-        /// Upstream's test (pointfreeco/swift-clocks#62): `sleep(until:tolerance:)` through a generic clock takes the
-        /// caller's actor, so one advance wakes a thousand sleeps one after another.
         @MainActor
         @Test
         func `sleep(until:tolerance:) captures the caller's isolation`() async throws {
@@ -59,8 +57,6 @@ extension `Clock.Test Tests` {
             try await task.value
         }
 
-        /// A call without `isolation:` through `some Clock.Nonsending` wakes on the caller's actor: each advance
-        /// returns once the woken sleeper has counted and slept again.
         @MainActor
         @Test(arguments: Reach.allCases)
         func `sleep(until:tolerance:) through some Clock.Nonsending wakes on the caller's actor`(_ reach: Reach) async {
@@ -113,7 +109,6 @@ final class Ticks {
     var count = 0
 }
 
-/// Sleeps on an actor of its own, through `some Clock.Nonsending`, with `sleep(until:tolerance:)`.
 actor Sleeper {
     var count = 0
 
@@ -126,7 +121,6 @@ actor Sleeper {
 }
 
 extension Clock.Test {
-    /// Returns once some sleep is waiting on the clock.
     func suspended() async {
         while true {
             do {

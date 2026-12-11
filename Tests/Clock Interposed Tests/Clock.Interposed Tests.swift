@@ -1,8 +1,6 @@
 #if canImport(Darwin)
     import Testing
 
-    /// An interposed clock is a property of a whole process, so every test here launches the fixture process and reads
-    /// what it found.
     @Suite(.timeLimit(.minutes(2))) struct `Clock.Interposed Tests` {
         @Test func `until the clock is frozen the machine's clock runs through and it cannot be moved, and once frozen the four readings stand still while the wall clock runs`() {
             let found = Fixture.run(["clock"], inserting: true)

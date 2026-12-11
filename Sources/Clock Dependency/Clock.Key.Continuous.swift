@@ -4,7 +4,6 @@
 
     #if hasFeature(Embedded)
         extension Clock.Key {
-            /// The key of `Dependency.Values.continuousClock`.
             internal enum Continuous: Dependency.Key.Test {
             }
         }
@@ -18,7 +17,6 @@
         }
     #else
         extension Clock.Key {
-            /// The key of `Dependency.Values.continuousClock`.
             internal enum Continuous: Dependency.Key {
             }
         }

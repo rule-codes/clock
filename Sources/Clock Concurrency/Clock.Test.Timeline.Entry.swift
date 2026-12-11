@@ -1,5 +1,5 @@
 extension Clock.Test.Timeline {
-    struct Entry {
+    @usableFromInline struct Entry {
         let place: Place
         let deadline: Instant
         let element: Element

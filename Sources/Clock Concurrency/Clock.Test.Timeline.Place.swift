@@ -1,5 +1,5 @@
 extension Clock.Test.Timeline {
-    public struct Place: Hashable, Sendable {
+    @frozen public struct Place: Hashable, Sendable {
         let rawValue: UInt64
     }
 }

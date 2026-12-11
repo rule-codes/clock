@@ -1,6 +1,6 @@
 extension Clock {
 
-    public enum Deadline<Instant> {
+    @frozen public enum Deadline<Instant> {
         case at(Instant)
         case never
     }

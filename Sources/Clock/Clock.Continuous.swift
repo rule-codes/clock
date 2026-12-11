@@ -3,7 +3,7 @@ internal import Time
 
 extension Clock {
 
-    public struct Continuous: Sendable {
+    @frozen public struct Continuous: Sendable {
         @inlinable
         public init() {}
     }

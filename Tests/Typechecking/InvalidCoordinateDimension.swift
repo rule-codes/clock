@@ -1,4 +1,3 @@
-// expected-error: cannot assign value of type 'Coordinate<2, Int>' to type 'Coordinate<3, Int>'
 import Coordinate
 import Vector
 

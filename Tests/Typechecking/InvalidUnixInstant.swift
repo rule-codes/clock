@@ -1,4 +1,3 @@
-// expected-error: cannot convert value of type 'Time.Instant' to specified type 'Clock.Continuous.Instant'
 import Clock
 import Time
 

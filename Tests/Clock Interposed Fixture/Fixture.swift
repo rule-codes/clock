@@ -10,19 +10,16 @@
     extension Fixture {
         static func line(_ key: String, _ value: Any) { print("\(key)=\(value)") }
 
-        /// The four readings the library replaces.
         static func readings() -> [Double] {
             [Double(mach_absolute_time()), Double(mach_continuous_time()), Double(mach_approximate_time()), CACurrentMediaTime()]
         }
 
-        /// Wall time in seconds, which nothing here replaces.
         static func wall() -> Double {
             var now = timeval()
             unsafe gettimeofday(&now, nil)
             return Double(now.tv_sec) + Double(now.tv_usec) / 1_000_000
         }
 
-        /// Machine ticks as nanoseconds.
         static func nanoseconds(_ ticks: Double) -> Double {
             var timebase = mach_timebase_info_data_t()
             unsafe mach_timebase_info(&timebase)
@@ -91,7 +88,6 @@
             }
         }
 
-        /// Loads the library after launch, when no call can be routed through it any more.
         static func late(library: String) {
             line("loaded", unsafe dlopen(library, RTLD_NOW) != nil)
             attempt("clock") { () throws(Clock.Interposed.Error) in _ = try Clock.Interposed() }

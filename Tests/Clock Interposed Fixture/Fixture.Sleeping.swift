@@ -3,7 +3,6 @@
     import Clock_Interposed
 
     extension Fixture {
-        /// What woke, in the order it ran, each with where the clock stood when it did.
         @MainActor final class Wakes {
             var lines: [String] = []
 
@@ -15,7 +14,6 @@
             }
         }
 
-        /// Waits `milliseconds` of wall time without holding the main actor, so what is due on it runs meanwhile.
         static func wall(milliseconds: UInt32) async {
             await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
                 Thread.detachNewThread {
@@ -25,8 +23,6 @@
             }
         }
 
-        /// Sleeps on the clock from the main actor until `deadline` milliseconds from the freeze, and notes the wake
-        /// or the cancellation. The sleep has begun when this returns.
         @MainActor @discardableResult
         static func nap(_ name: String, until deadline: Int64, on clock: Clock.Interposed, into wakes: Wakes) -> Task<Void, Never> {
             Task.immediate { @MainActor in

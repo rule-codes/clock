@@ -1,7 +1,7 @@
 public import Tagged
 public import Time
 
-public enum Clock {}
+@frozen public enum Clock {}
 
 extension Clock {
 

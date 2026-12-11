@@ -1,3 +1,3 @@
 extension Clock.Test {
-    public enum Suspension {}
+    @frozen public enum Suspension {}
 }

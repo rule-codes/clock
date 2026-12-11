@@ -3,7 +3,7 @@ import Tagged
 import Testing
 import Time
 
-private final class LocalDomain { var state = 0 }
+private final class `Local Domain` { var state = 0 }
 private struct NoncopyableDomain: ~Copyable {}
 private func sendable<T: Sendable>(_ value: T) -> T { value }
 
@@ -16,7 +16,7 @@ private func sendable<T: Sendable>(_ value: T) -> T { value }
     #expect(sameTagged == tagged)
 }
 @Test func `Phantom domain does not constrain ownership or sendability`() {
-    let local = sendable(Clock.Instant<LocalDomain>(offset: .seconds(-3)))
+    let local = sendable(Clock.Instant<`Local Domain`>(offset: .seconds(-3)))
     let noncopyable = sendable(Clock.Instant<NoncopyableDomain>.reference)
     let copy = noncopyable
     #expect(local.offset == .seconds(-3))

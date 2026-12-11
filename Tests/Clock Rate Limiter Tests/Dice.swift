@@ -1,4 +1,3 @@
-/// SplitMix64: the same numbers for the same seed, on every platform.
 struct Dice: RandomNumberGenerator {
     var state: UInt64
 

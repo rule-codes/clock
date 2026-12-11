@@ -6,7 +6,7 @@ import Tagged
 import Time
 import Vector
 
-struct LocalDomain: ~Copyable {}
+struct `Local Domain`: ~Copyable {}
 func requireSendable<Value: Sendable>(_ value: Value) -> Value { value }
 let first = Clock.Continuous.Instant.reference
 let later = Clock.Continuous.Instant(offset: .seconds(2))
@@ -16,7 +16,7 @@ let coordinate: Time.Coordinate = later.underlying
 let deadline: Clock.Deadline<Clock.Continuous.Instant> = .at(later)
 let expired = deadline.hasExpired(at: first)
 let never: Clock.Suspending.Deadline = .never
-let local = requireSendable(Clock.Instant<LocalDomain>.reference)
+let local = requireSendable(Clock.Instant<`Local Domain`>.reference)
 let localCopy = local
 final class Payload { var state = 0 }
 let unconstrained = Clock.Deadline(Payload())

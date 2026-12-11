@@ -2,12 +2,6 @@
     import Darwin
     import Synchronization
 
-    // WHY: the replacements below read the clock's state from the first read of uptime in the process, before the
-    // Swift runtime has initialized anything lazily and before any thread has thread-local storage. So each value is
-    // a global integer with a literal initializer, which the compiler places in the image's data, initialized by
-    // the dynamic linker and never through `swift_once`; each is read and written atomically through its address;
-    // and none is checked for exclusive access, which would need the runtime and thread-local storage.
-
     // SAFETY: read and written only atomically through its address, by `load`, `store`, `add` and `claim`, or
     // written before `phase` becomes 2 with release ordering and read only after it is seen as 2 with acquire.
     // 0 while the machine's clock runs through, 1 while a freeze is under way, 2 once frozen.
@@ -59,15 +53,12 @@
     @inline(__always)
     func frozen() -> Bool { unsafe load(&phase) == 2 }
 
-    /// The frozen clock in the machine's ticks: where it was frozen, plus what it was moved on.
     @inline(__always)
     func ticks() -> UInt64 {
         let product = unsafe load(&elapsed).multipliedFullWidth(by: denominator)
         return unsafe origin &+ numerator.dividingFullWidth(product).quotient
     }
 
-    /// Takes the process's clock off the machine's, at the instant the machine's clock reads now. Calling it again,
-    /// from any thread, does nothing.
     @c(interposed_clock_freeze)
     public func freeze() {
         guard unsafe claim(&phase, from: 0, to: 1) else {
@@ -83,23 +74,18 @@
         unsafe store(2, &phase)
     }
 
-    /// 1 once the clock is frozen, 0 before.
     @c(interposed_clock_frozen)
     public func isFrozen() -> Int32 { frozen() ? 1 : 0 }
 
-    /// Moves the frozen clock on by so many nanoseconds; before the freeze it does nothing.
     @c(interposed_clock_advance)
     public func advance(_ nanoseconds: UInt64) {
         guard frozen() else { return }
         unsafe add(nanoseconds, &elapsed)
     }
 
-    /// The nanoseconds the clock was moved on since it was frozen; 0 before.
     @c(interposed_clock_elapsed)
     public func moved() -> UInt64 { frozen() ? unsafe load(&elapsed) : 0 }
 
-    /// Makes the calling thread's next `mach_absolute_time` answer `UInt64.max` when, and only when, that call is
-    /// routed through this library, so a caller learns whether its own calls are. One thread probes at a time.
     @c(interposed_clock_probe)
     public func probe() { unsafe store(UInt64(UInt(bitPattern: pthread_self())), &prober) }
 

@@ -1,4 +1,3 @@
-// expected-error: global function 'ordered' requires that 'Point<2, Int>' conform to 'Comparable'
 import Point
 import Vector
 

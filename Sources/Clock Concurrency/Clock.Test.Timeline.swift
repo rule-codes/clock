@@ -1,5 +1,5 @@
 extension Clock.Test {
-    public struct Timeline<Instant: Comparable, Element> {
+    @frozen public struct Timeline<Instant: Comparable, Element> {
         public private(set) var now: Instant
         private var last: UInt64 = 0
         private var entries: [Entry] = []
