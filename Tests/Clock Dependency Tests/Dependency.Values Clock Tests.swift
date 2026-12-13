@@ -119,7 +119,7 @@
                     try await resolved.sleep(for: .seconds(3))
                     return true
                 }
-                #expect(throws: Clock.Test.Suspension.Error.self) { try test.checkSuspension() }
+                #expect(throws: Clock.Test.Suspension.Error.self) { try test.check() }
                 await test.run()
 
                 let resumed = try await sleeper.value

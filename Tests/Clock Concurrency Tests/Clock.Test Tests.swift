@@ -50,11 +50,10 @@ extension `Clock.Test Tests` {
         func `sleep(until:tolerance:) captures the caller's isolation`() async throws {
             let test = Clock.Test()
             let sleeper = Sleeper()
-            let task = Task.immediate { try await sleeper.sleep(on: test, times: 1_000) }
-            await test.suspended()
+            let task = await sleeper.start(on: test, times: 1_000)
             await test.advance(by: .seconds(1_000))
             #expect(await sleeper.count == 1_000)
-            try await task.value
+            await task.value
         }
 
         @MainActor
@@ -63,20 +62,18 @@ extension `Clock.Test Tests` {
             for _ in 0..<100 {
                 let test = Clock.Test()
                 let sleeper = Sleeper()
-                let task: Task<Void, any Swift.Error>
+                let task: Task<Void, Never>
                 switch reach {
                 case .direct:
-                    task = Task.immediate { try await sleeper.sleep(on: test, times: 3) }
+                    task = await sleeper.start(on: test, times: 3)
 
                 case .existential:
                     let clock: any Clock.Nonsending<Swift.Duration> = test
-                    task = Task.immediate { try await sleeper.sleep(on: clock, times: 3) }
+                    task = await sleeper.start(on: clock, times: 3)
 
                 case .erased:
-                    let clock = Clock.`Any`(test)
-                    task = Task.immediate { try await sleeper.sleep(on: clock, times: 3) }
+                    task = await sleeper.start(on: Clock.`Any`(test), times: 3)
                 }
-                await test.suspended()
                 await test.advance(by: .seconds(1))
                 #expect(await sleeper.count == 1)
                 await test.advance(by: .seconds(1))
@@ -97,7 +94,7 @@ extension `Clock.Test Tests` {
                 ticks.count += 1
             }
             #expect(ticks.count == 1)
-            #expect(throws: Never.self) { try test.checkSuspension() }
+            #expect(throws: Never.self) { try test.check() }
             task.cancel()
             _ = await task.result
         }
@@ -112,23 +109,20 @@ final class Ticks {
 actor Sleeper {
     var count = 0
 
-    func sleep(on clock: some Clock.Nonsending<Swift.Duration>, times: Int) async throws {
-        for _ in 0..<times {
-            try await clock.sleep(until: clock.now.advanced(by: .seconds(1)), tolerance: nil)
-            count += 1
+    func start(on clock: some Clock.Nonsending<Swift.Duration>, times: Int) -> Task<Void, Never> {
+        Task.immediate { [self] in
+            await sleep(on: clock, times: times)
         }
     }
-}
 
-extension Clock.Test {
-    func suspended() async {
-        while true {
+    func sleep(on clock: some Clock.Nonsending<Swift.Duration>, times: Int) async {
+        for _ in 0..<times {
             do {
-                try checkSuspension()
+                try await clock.sleep(until: clock.now.advanced(by: .seconds(1)), tolerance: nil)
             } catch {
                 return
             }
-            await Task.yield()
+            count += 1
         }
     }
 }

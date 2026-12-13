@@ -28,7 +28,7 @@ extension `Clock.Test.Suspensions Tests` {
             #expect(log.woken == [1, 2, 3])
             #expect(suspensions.now == 3)
             #expect(suspensions.next == 5)
-            #expect(throws: Clock.Test.Suspension.Error.self) { try suspensions.checkSuspension() }
+            #expect(throws: Clock.Test.Suspension.Error.self) { try suspensions.check() }
 
             await suspensions.advance(to: 5)
             #expect(log.woken == [1, 2, 3, 5])

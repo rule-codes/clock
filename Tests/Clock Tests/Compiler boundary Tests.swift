@@ -27,7 +27,7 @@
         "InvalidNamedAxisDimension.swift": "property 'z' requires the types '2' and '3' be equivalent",
         "InvalidPlatformAccess.swift": "value of type 'Clock.Continuous' has no member 'now'",
         "InvalidPointAddition.swift": "binary operator '+' cannot be applied to two 'Point<2, Int>' operands",
-        "InvalidPointDomain.swift": "cannot assign value of type 'Tagged<World, Point<2, Int>>' to type 'Tagged<Screen, Point<2, Int>>'",
+        "InvalidPointDomain.swift": "cannot assign value of type 'Tagged<UInt8, Point<2, Int>>' to type 'Tagged<UInt16, Point<2, Int>>'",
         "InvalidPointOrdering.swift": "global function 'ordered' requires that 'Point<2, Int>' conform to 'Comparable'",
         "InvalidPointOrigin.swift": "type 'Point<3, Int>' has no member 'origin'",
         "InvalidPointScaling.swift": "binary operator '*' cannot be applied to operands of type 'Point<2, Int>' and 'Int'",

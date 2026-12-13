@@ -55,7 +55,7 @@ extension Clock.Test {
         }
     }
 
-    public func checkSuspension() throws(Suspension.Error) {
-        try suspensions.checkSuspension()
+    public func check() throws(Suspension.Error) {
+        try suspensions.check()
     }
 }

@@ -17,10 +17,14 @@ let package = Package(
         .library(name: "Clock Dependency", targets: ["Clock Dependency"]),
         .library(name: "Clock Rate Limiter", targets: ["Clock Rate Limiter"]),
         .library(name: "Clock Interposed", targets: ["Clock Interposed"]),
-        .library(name: "Clock Interposed Interposition", type: .dynamic, targets: ["Clock Interposed Interposition"]),
+        // swift-linter:disable:next target kind
+        // REASON: the interposition needs a dynamic library in the process at launch; the README's laws state why.
+        .library(name: "Clock Interposed Interposition", type: .dynamic, targets: ["Clock Interposed Interposition", "Clock Quartz Core"]),
     ],
     traits: [
-        .trait(name: "Dependency", description: "Clock Dependency: the keys `clock` and `continuousClock` of the dependency values")
+        .trait(name: "Dependency", description: "Clock Dependency: the keys `clock` and `continuousClock` of the dependency values"),
+        .trait(name: "Rate", description: "Clock Rate Limiter: `Rate.Limiter`, rate limits that tasks share, read against a clock"),
+        .trait(name: "Interposed", description: "Clock Interposed: `Clock.Interposed`, the process's uptime that a test freezes and moves on"),
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/compiler", branch: "main"),
@@ -68,6 +72,13 @@ let package = Package(
         .target(
             name: "Clock Interposed Interposition",
             path: "Sources/Clock Interposed Interposition"
+        ),
+        .target(
+            name: "Clock Quartz Core",
+            dependencies: [
+                .target(name: "Clock Interposed Interposition")
+            ],
+            path: "Sources/Clock Quartz Core"
         ),
         .executableTarget(
             name: "Clock Interposed Fixture",

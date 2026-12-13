@@ -20,9 +20,9 @@
     // SAFETY: read and written only atomically through its address, by `load`, `store`, `add` and `claim`, or
     // written before `phase` becomes 2 with release ordering and read only after it is seen as 2 with acquire.
     // The machine's timebase, nanoseconds per tick as `numerator` over `denominator`.
-    @exclusivity(unchecked) nonisolated(unsafe) var numerator: UInt64 = 1
+    @exclusivity(unchecked) nonisolated(unsafe) package var numerator: UInt64 = 1
     // SAFETY: as `numerator`.
-    @exclusivity(unchecked) nonisolated(unsafe) var denominator: UInt64 = 1
+    @exclusivity(unchecked) nonisolated(unsafe) package var denominator: UInt64 = 1
 
     // SAFETY: read and written only atomically through its address, by `load`, `store`, `add` and `claim`, or
     // written before `phase` becomes 2 with release ordering and read only after it is seen as 2 with acquire.
@@ -51,10 +51,10 @@
     }
 
     @inline(__always)
-    func frozen() -> Bool { unsafe load(&phase) == 2 }
+    package func frozen() -> Bool { unsafe load(&phase) == 2 }
 
     @inline(__always)
-    func ticks() -> UInt64 {
+    package func ticks() -> UInt64 {
         let product = unsafe load(&elapsed).multipliedFullWidth(by: denominator)
         return unsafe origin &+ numerator.dividingFullWidth(product).quotient
     }

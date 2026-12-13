@@ -28,7 +28,7 @@ extension Clock.Test.Suspensions {
         public func wait(
             until deadline: Instant,
             unless due: (_ now: Instant) -> Bool = { _ in false }
-        ) async throws
+        ) async throws(CancellationError)
     {
         if Task.isCancelled { throw CancellationError() }
         let caller: (any Actor)? = #isolation
@@ -76,7 +76,7 @@ extension Clock.Test.Suspensions {
         }
     }
 
-    public func checkSuspension() throws(Clock.Test.Suspension.Error) {
+    public func check() throws(Clock.Test.Suspension.Error) {
         guard isEmpty else {
             throw Clock.Test.Suspension.Error()
         }

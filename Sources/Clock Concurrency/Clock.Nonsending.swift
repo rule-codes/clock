@@ -3,11 +3,15 @@ public import _Concurrency
 extension Clock {
     public protocol Nonsending<Duration>: _Concurrency::Clock {
         @_nonoverride
+        // swift-linter:disable:next untyped throws
+        // REASON: it restates the requirement `sleep(until:tolerance:)` of `_Concurrency.Clock`, which throws untyped.
         func sleep(until deadline: Instant, tolerance: Instant.Duration?) async throws
     }
 }
 
 extension Clock.Nonsending {
+    // swift-linter:disable:next untyped throws
+    // REASON: it takes the place of `_Concurrency.Clock.sleep(for:tolerance:)`, which throws untyped, and calls the requirement that throws untyped.
     public func sleep(for duration: Duration, tolerance: Instant.Duration? = nil) async throws {
         try await sleep(until: now.advanced(by: duration), tolerance: tolerance)
     }
