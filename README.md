@@ -31,3 +31,33 @@ Use this package when a test must control time in code that reads the machine's 
 - `sleep(until:tolerance:)` returns at once, without suspending, for a deadline the clock has reached; otherwise it suspends, holding no thread, until an advance reaches the deadline, never by the wall clock. A sleep begun before the freeze is measured from `Instant.origin`. The sleeps an advance reaches are resumed one after another, earliest deadline first and, among equal ones, in the order they began: the advance resumes the first and returns, and each, as it resumes on the actor it slept on, resumes the next, so the sleeps of one actor run in that order, each up to its next suspension before the next begins. A sleeper reads `now` as the instant advanced to. A task cancelled before or while it sleeps throws `CancellationError` at once, the clock unmoved, and a later advance does not resume it. The tolerance is not used.
 - The mechanism is Apple's: the dynamic linker's interpose section and the Mach calls that read uptime. On any other platform the package builds, the library holds nothing, and `Clock.Interposed()` fails with `.absent`.
 - With the trait `Dependency`, `Dependency.Values.clock` is an immediate clock in the test and preview modes, so sleeps return at once. `Dependency.Values.continuousClock` is the real continuous clock when live and wakes at once in tests. Under Embedded Swift it is a `Clock.Hosted` the program sets; it has no live value, so reading it unset fails.
+
+## Notice
+
+The test clock and the nonsending clock protocol (`Sources/Clock Concurrency/Clock.Test*.swift`, `Sources/Clock Concurrency/Clock.Nonsending.swift`, and one test in `Tests/Clock Concurrency Tests/Clock.Test Tests.swift`) are ported from [pointfreeco/swift-clocks](https://github.com/pointfreeco/swift-clocks).
+
+Those parts are under the MIT License:
+
+```
+MIT License
+
+Copyright (c) 2022 Point-Free
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
