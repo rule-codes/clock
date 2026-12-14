@@ -37,7 +37,6 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
-        .package(url: "https://github.com/rule-codes/lock", branch: "main"),
         .package(url: "https://github.com/rule-codes/rate", branch: "main"),
     ],
     targets: [
@@ -46,7 +45,6 @@ let package = Package(
             dependencies: [
                 .target(name: "Clock Concurrency"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Lock", package: "lock"),
                 .product(name: "Rate", package: "rate"),
             ],
             path: "Sources/Clock Rate Limiter"
@@ -64,7 +62,6 @@ let package = Package(
             name: "Clock Interposed",
             dependencies: [
                 .target(name: "Clock Concurrency"),
-                .product(name: "Lock", package: "lock"),
                 .product(name: "Rate", package: "rate"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),

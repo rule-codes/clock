@@ -31,17 +31,17 @@
         }
 
         @Test(arguments: [1, 8])
-        func `decisions a second by a limiter that holds a million keys, through its lock and a real clock`(tasks: Int) async throws {
+        func `decisions a second by a limiter that holds a million keys, through its actor and a real clock`(tasks: Int) async throws {
             let limiter = Rate.Limiter<UInt64, ContinuousClock>(try Self.limits(), clock: ContinuousClock())
-            for key in Array(0..<UInt64(Self.keys)) { _ = limiter.attempt(for: key) }
-            #expect(limiter.count == Self.keys)
+            for key in Array(0..<UInt64(Self.keys)) { _ = await limiter.attempt(for: key) }
+            #expect(await limiter.count == Self.keys)
             let share = Self.decisions / tasks
             let elapsed = await ContinuousClock().measure {
                 await withTaskGroup(of: Void.self) { group in
                     for task in Array(0..<tasks) {
                         group.addTask {
                             var dice = Dice(seed: UInt64(task))
-                            for _ in 0..<share { _ = limiter.attempt(for: UInt64.random(in: 0..<UInt64(Self.keys), using: &dice)) }
+                            for _ in 0..<share { _ = await limiter.attempt(for: UInt64.random(in: 0..<UInt64(Self.keys), using: &dice)) }
                         }
                     }
                 }
