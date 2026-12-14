@@ -3,6 +3,8 @@
 
     extension Clock.Interposed {
         final class Sleepers: Sendable {
+            // swift-linter:disable:next lock without reason
+            // REASON: the sleepers are woken from the synchronous `advance` of a test and from cancellation handlers, which cannot await an actor; the state is compound.
             let state = Lock(State())
         }
     }

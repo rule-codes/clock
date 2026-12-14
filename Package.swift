@@ -54,7 +54,9 @@ let package = Package(
         .testTarget(
             name: "Clock Rate Limiter Tests",
             dependencies: [
-                .target(name: "Clock Rate Limiter")
+                .target(name: "Clock Concurrency"),
+                .target(name: "Clock Rate Limiter"),
+                .product(name: "Rate", package: "rate"),
             ],
             path: "Tests/Clock Rate Limiter Tests"
         ),
@@ -134,6 +136,7 @@ let package = Package(
         .testTarget(
             name: "Clock Dependency Tests",
             dependencies: [
+                .target(name: "Clock Concurrency"),
                 .target(name: "Clock Dependency"),
                 .product(name: "Dependency Test Support", package: "dependency"),
             ],

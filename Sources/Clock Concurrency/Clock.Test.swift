@@ -6,6 +6,8 @@ import _Concurrency
 extension Clock {
     public final class Test: Clock.Nonsending, Sendable {
         private let suspensions: Suspensions<Instant>
+        // swift-linter:disable:next lock without reason
+        // REASON: `minimumResolution` is a synchronous property of `_Concurrency.Clock`, and `Duration` is two words, which no atomic of the standard library holds.
         private let resolution: Mutex<Duration>
 
         public init(now: Instant = .init(Time.Instant(secondsSinceUnixEpoch: 0))) {

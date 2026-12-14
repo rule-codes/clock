@@ -9,6 +9,8 @@
             public final class Limiter<Key: Hashable & Sendable, Timer: Clock.Nonsending>: Sendable where Timer.Duration == Swift.Duration {
                 public let clock: Timer
 
+                // swift-linter:disable:next lock without reason
+                // REASON: tasks share one table and a check must read and update it in one step without a suspension point, which an actor call would add; the table is compound, so no atomic can hold it.
                 @usableFromInline
                 let table: Lock<Rate.Limit.Table<Key, Timer.Instant>>
 
