@@ -14,6 +14,7 @@ Use this package when a test must control time in code that reads the machine's 
 - A `Clock.Test` sleep from a nonisolated context stops the program, since it has no actor to resume on deterministically.
 - Cancellation: a `Clock.Test` sleep that is cancelled before or while it waits is withdrawn without moving the clock and throws as `Task.checkCancellation()` does. A `Clock.Immediate` sleep checks cancellation before it does anything.
 - `Clock.Immediate` sleeps return at once and move `now` to the deadline, unless the deadline is earlier: `now` never moves backwards.
+- `within(_:_:)` on a clock runs work under a deadline. At the deadline it cancels the work, and only the work: the caller's task is not cancelled. It returns only after the work has stopped, so work that ignores cancellation holds it past the deadline. Work that ends with a value gives that value, also after the deadline. Work that throws is `.expired` when the deadline came first and `.failed` otherwise; both carry the work's own error. The work and the sleep run on the caller's actor. A deadline that has passed starts the work cancelled, and `.never` starts no sleep.
 - `Clock.Test.check()` throws while any sleep is pending.
 - Any sleep on `Clock.Unimplemented` stops the program.
 - `Clock.Any` passes the caller's actor through to the clock it wraps. Its instant is the duration from the wrapped clock's `now` at the moment it was wrapped, so an instant of one `Clock.Any` read on another is taken as the same duration from that clock's moment of wrapping.
