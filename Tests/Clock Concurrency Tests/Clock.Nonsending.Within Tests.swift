@@ -1,4 +1,5 @@
 import Clock_Concurrency
+import Foundation
 import Testing
 
 @MainActor
@@ -95,5 +96,50 @@ struct `Clock.Nonsending.within Tests` {
             try await Clock.Test().within(.seconds(5)) { () async throws(Cut) in Self.mark }
         }
         #expect(mark == 7)
+    }
+
+    @Test
+    func `work that ignores cancellation delays the return until it has stopped`() async throws {
+        let clock = Clock.Test()
+        let ended = Ended()
+        let task = Task.immediate { @MainActor () -> Clock.Interruption<Cut>? in
+            do throws(Clock.Interruption<Cut>) {
+                try await clock.within(.seconds(5)) { () async throws(Cut) in
+                    await withCheckedContinuation { ended.hold($0) }
+                    ended.set()
+                }
+                return nil
+            } catch {
+                #expect(ended.value)
+                return error
+            }
+        }
+        await clock.advance(by: .seconds(5))
+        ended.release()
+        #expect(await task.value == nil)
+        #expect(ended.value)
+    }
+}
+
+private final class Ended: @unchecked Sendable {
+    private let lock = NSLock()
+    private var flag = false
+    var value: Bool { lock.withLock { flag } }
+    private var held: CheckedContinuation<Void, Never>?
+    func set() { lock.withLock { flag = true } }
+    private var released = false
+    func hold(_ continuation: CheckedContinuation<Void, Never>) {
+        let now = lock.withLock { () -> Bool in
+            if !released { held = continuation }
+            return released
+        }
+        if now { continuation.resume() }
+    }
+    func release() {
+        let waiting = lock.withLock { () -> CheckedContinuation<Void, Never>? in
+            released = true
+            return held
+        }
+        waiting?.resume()
     }
 }
