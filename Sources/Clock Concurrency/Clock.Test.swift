@@ -1,4 +1,4 @@
-import Synchronization
+import Lock
 public import Tagged
 public import Time
 import _Concurrency
@@ -8,11 +8,11 @@ extension Clock {
         private let suspensions: Suspensions<Instant>
         // swift-linter:disable:next lock without reason
         // REASON: `minimumResolution` is a synchronous property of `_Concurrency.Clock`, and `Duration` is two words, which no atomic of the standard library holds.
-        private let resolution: Mutex<Duration>
+        private let resolution: Lock<Duration>
 
         public init(now: Instant = .init(Time.Instant(secondsSinceUnixEpoch: 0))) {
             self.suspensions = Suspensions(now: now)
-            self.resolution = Mutex(.zero)
+            self.resolution = Lock(.zero)
         }
     }
 }

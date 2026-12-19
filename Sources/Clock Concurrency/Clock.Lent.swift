@@ -1,6 +1,6 @@
-public import Clock
-
 #if !hasFeature(Embedded)
+    public import Clock
+
     extension Clock.Nonsending {
         public func within<Value: ~Copyable, Failure: Swift.Error>(
             _ deadline: Clock.Deadline<Instant>,

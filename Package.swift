@@ -38,6 +38,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/rate", branch: "main"),
+        .package(url: "https://github.com/rule-codes/lock", branch: "main"),
     ],
     targets: [
         .target(
@@ -106,6 +107,7 @@ let package = Package(
             name: "Clock Concurrency",
             dependencies: [
                 .target(name: "Clock"),
+                .product(name: "Lock", package: "lock"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
             ],
