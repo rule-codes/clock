@@ -24,4 +24,27 @@
             }
         #endif
     }
+
+    extension Dependency.Values {
+
+        #if hasFeature(Embedded)
+            public var suspendingClock: Clock.Hosted {
+                get { self[Clock.Key.Suspending.self] }
+                set { self[Clock.Key.Suspending.self] = newValue }
+            }
+        #else
+            public var suspendingClock: any Clock.Nonsending<Swift.Duration> {
+                get { self[Clock.Key.Suspending.self] }
+                set { self[Clock.Key.Suspending.self] = newValue }
+            }
+        #endif
+    }
+
+    extension Dependency.Values {
+
+        public var now: Clock.Wall {
+            get { self[Clock.Key.Wall.self] }
+            set { self[Clock.Key.Wall.self] = newValue }
+        }
+    }
 #endif

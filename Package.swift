@@ -22,7 +22,7 @@ let package = Package(
         .library(name: "Clock Interposed Interposition", type: .dynamic, targets: ["Clock Interposed Interposition", "Clock Quartz Core"]),
     ],
     traits: [
-        .trait(name: "Dependency", description: "Clock Dependency: the keys `clock` and `continuousClock` of the dependency values"),
+        .trait(name: "Dependency", description: "Clock Dependency: the keys `clock`, `continuousClock`, `suspendingClock` and `now` of the dependency values"),
         .trait(name: "Rate", description: "Clock Rate Limiter: `Clock.Limiter`, rate limits that tasks share, read against a clock"),
         .trait(name: "Interposed", description: "Clock Interposed: `Clock.Interposed`, the process's uptime that a test freezes and moves on"),
     ],
@@ -129,6 +129,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Clock Concurrency"),
                 .product(name: "Dependency", package: "dependency"),
+                .product(name: "Time", package: "time"),
             ],
             path: "Sources/Clock Dependency"
         ),
@@ -138,6 +139,7 @@ let package = Package(
                 .target(name: "Clock Concurrency"),
                 .target(name: "Clock Dependency"),
                 .product(name: "Dependency Test Support", package: "dependency"),
+                .product(name: "Time", package: "time"),
             ],
             path: "Tests/Clock Dependency Tests"
         ),
