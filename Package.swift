@@ -15,7 +15,7 @@ let package = Package(
         .library(name: "Clock", targets: ["Clock"]),
         .library(name: "Clock Concurrency", targets: ["Clock Concurrency"]),
         .library(name: "Clock Dependency", targets: ["Clock Dependency"]),
-        .library(name: "Clock Rate Limiter", targets: ["Clock Rate Limiter"]),
+        .library(name: "Clock Throttle", targets: ["Clock Throttle"]),
         .library(name: "Clock Interposed", targets: ["Clock Interposed"]),
         // swift-linter:disable:next target kind
         // REASON: the interposition needs a dynamic library in the process at launch; the README's laws state why.
@@ -23,7 +23,7 @@ let package = Package(
     ],
     traits: [
         .trait(name: "Dependency", description: "Clock Dependency: the keys `clock`, `continuousClock`, `suspendingClock` and `now` of the dependency values"),
-        .trait(name: "Rate", description: "Clock Rate Limiter: `Clock.Limiter`, rate limits that tasks share, read against a clock"),
+        .trait(name: "Throttle", description: "Clock Throttle: `Clock.Limiter`, throttles that tasks share, read against a clock"),
         .trait(name: "Interposed", description: "Clock Interposed: `Clock.Interposed`, the process's uptime that a test freezes and moves on"),
     ],
     dependencies: [
@@ -38,26 +38,27 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/rate", branch: "main"),
+        .package(url: "https://github.com/rule-codes/throttle", branch: "main"),
         .package(url: "https://github.com/rule-codes/lock", branch: "main"),
     ],
     targets: [
         .target(
-            name: "Clock Rate Limiter",
+            name: "Clock Throttle",
             dependencies: [
                 .target(name: "Clock Concurrency"),
                 .product(name: "Cardinal", package: "cardinal"),
-                .product(name: "Rate", package: "rate"),
+                .product(name: "Throttle", package: "throttle", condition: .when(traits: ["Throttle"])),
             ],
-            path: "Sources/Clock Rate Limiter"
+            path: "Sources/Clock Throttle"
         ),
         .testTarget(
-            name: "Clock Rate Limiter Tests",
+            name: "Clock Throttle Tests",
             dependencies: [
                 .target(name: "Clock Concurrency"),
-                .target(name: "Clock Rate Limiter"),
-                .product(name: "Rate", package: "rate"),
+                .target(name: "Clock Throttle"),
+                .product(name: "Throttle", package: "throttle", condition: .when(traits: ["Throttle"])),
             ],
-            path: "Tests/Clock Rate Limiter Tests"
+            path: "Tests/Clock Throttle Tests"
         ),
         .target(
             name: "Clock Interposed",

@@ -1,4 +1,4 @@
-#if Rate
+#if Throttle
     struct Dice: RandomNumberGenerator {
         var state: UInt64
 

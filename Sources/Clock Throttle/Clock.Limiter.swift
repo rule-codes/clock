@@ -1,33 +1,33 @@
-#if Rate
+#if Throttle
     #if !hasFeature(Embedded)
         public import Cardinal
         public import Clock_Concurrency
-        public import Rate
+        public import Throttle
 
         extension Clock {
             public actor Limiter<Key: Hashable & Sendable, Timer: Clock.Nonsending> where Timer.Duration == Swift.Duration {
                 nonisolated public let clock: Timer
 
                 @usableFromInline
-                var table: Rate.Limit.Table<Key, Timer.Instant>
+                var table: Throttle.Table<Key, Timer.Instant>
 
                 @inlinable
-                public init(_ limits: [Rate.Limit], backoff: Rate.Limit.Backoff? = nil, clock: Timer) {
+                public init(_ limits: [Throttle], backoff: Throttle.Backoff? = nil, clock: Timer) {
                     self.clock = clock
-                    self.table = Rate.Limit.Table(limits, backoff: backoff)
+                    self.table = Throttle.Table(limits, backoff: backoff)
                 }
             }
         }
 
         extension Clock.Limiter {
             @inlinable
-            public func attempt(_ cost: Cardinal = .one, for key: Key) -> Rate.Limit.Decision<Timer.Instant> {
+            public func attempt(_ cost: Cardinal = .one, for key: Key) -> Throttle.Decision<Timer.Instant> {
                 table.attempt(cost, for: key, at: clock.now)
             }
 
             @inlinable
             @discardableResult
-            public func admission(_ cost: Cardinal = .one, for key: Key) async throws(Error) -> Rate.Limit.Decision<Timer.Instant> {
+            public func admission(_ cost: Cardinal = .one, for key: Key) async throws(Error) -> Throttle.Decision<Timer.Instant> {
                 while true {
                     guard !Task.isCancelled else { throw .cancelled }
                     let decision = attempt(cost, for: key)

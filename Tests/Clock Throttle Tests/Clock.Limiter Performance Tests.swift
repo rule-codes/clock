@@ -1,14 +1,14 @@
-#if Rate
-    import Clock_Rate_Limiter
-    import Rate
+#if Throttle
+    import Clock_Throttle
+    import Throttle
     import Testing
 
-    extension `Rate Tests` {
+    extension `Throttle Tests` {
         @Suite(.serialized)
         struct Performance {}
     }
 
-    extension `Rate Tests`.Performance {
+    extension `Throttle Tests`.Performance {
         static let keys = 1_000_000
 
         static var decisions: Int {
@@ -19,8 +19,8 @@
             #endif
         }
 
-        static func limits() throws(Rate.Limit.Error) -> [Rate.Limit] {
-            try [Rate.Limit(5, per: .seconds(60)), Rate.Limit(100, per: .seconds(3600))]
+        static func limits() throws(Throttle.Error) -> [Throttle] {
+            try [Throttle(5, per: .seconds(60)), Throttle(100, per: .seconds(3600))]
         }
 
         static func report(_ name: String, _ count: Int, in elapsed: Swift.Duration) {
