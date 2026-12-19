@@ -3,8 +3,7 @@ public import _Concurrency
 
 extension Clock.Test {
     public final class Suspensions<Instant: Comparable & Sendable>: Sendable {
-        // swift-linter:disable:next lock without reason
-        // REASON: `now` and the cancellation handler of a sleep are synchronous, so no actor can hold the timeline; it is compound, so no atomic can.
+        // SAFETY: `now` and the cancellation handler of a sleep are synchronous, so no actor can hold the timeline; it is compound, so no atomic can.
         private let timeline: Lock<Timeline<Instant, Entry>>
 
         public init(now: Instant) {

@@ -29,8 +29,6 @@
 
         public var now: Instant { .origin.advanced(by: elapsed) }
 
-        // swift-linter:disable:next compound identifier
-        // REASON: Swift.Clock requires minimumResolution by this name.
         public var minimumResolution: Swift::Duration { .nanoseconds(1) }
 
         public func advance(to deadline: Instant) throws(Error) {

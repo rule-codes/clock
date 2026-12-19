@@ -30,11 +30,7 @@
                 let complaints = Pipe()
                 process.standardOutput = pipe
                 process.standardError = complaints
-                // swift-linter:disable:next do throws for typed catch
-                // REASON: Process.run throws untyped; a fixture that cannot start prints nothing and every expectation on it fails.
-                do {
-                    try process.run()
-                } catch {
+                if case .failure(let error) = Result(catching: { try process.run() }) {
                     return ["status": ["not started: \(error)"]]
                 }
                 let overdue = DispatchWorkItem { process.terminate() }

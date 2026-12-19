@@ -5,8 +5,7 @@ public import _Concurrency
 
 extension Clock {
     public final class Immediate: _Concurrency::Clock, Sendable {
-        // swift-linter:disable:next lock without reason
-        // REASON: `now` is synchronous by `_Concurrency.Clock`, so no actor can hold the state; it is compound (now and resolution), so no atomic can.
+        // SAFETY: `now` is synchronous by `_Concurrency.Clock`, so no actor can hold the state; it is compound (now and resolution), so no atomic can.
         private let state: Lock<State>
 
         public init(now: Instant = .init(Time.Instant(secondsSinceUnixEpoch: 0))) {
