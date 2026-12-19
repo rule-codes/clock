@@ -32,7 +32,7 @@
 
         @Test(arguments: [1, 8])
         func `decisions a second by a limiter that holds a million keys, through its actor and a real clock`(tasks: Int) async throws {
-            let limiter = Rate.Limiter<UInt64, ContinuousClock>(try Self.limits(), clock: ContinuousClock())
+            let limiter = Clock.Limiter<UInt64, ContinuousClock>(try Self.limits(), clock: ContinuousClock())
             for key in Array(0..<UInt64(Self.keys)) { _ = await limiter.attempt(for: key) }
             #expect(await limiter.count == Self.keys)
             let share = Self.decisions / tasks

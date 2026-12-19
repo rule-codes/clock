@@ -14,7 +14,7 @@
     extension `Rate Tests`.`A limiter shares a table between tasks, and waits` {
         @Test
         func `of attempts that arrive together, only the burst is admitted`() async throws {
-            let limiter = Rate.Limiter<Int, ContinuousClock>([try Rate.Limit(1, per: .seconds(3600), burst: 100)], clock: ContinuousClock())
+            let limiter = Clock.Limiter<Int, ContinuousClock>([try Rate.Limit(1, per: .seconds(3600), burst: 100)], clock: ContinuousClock())
             let admitted = await withTaskGroup(of: Int.self) { group in
                 for _ in 0..<64 {
                     group.addTask {
@@ -33,7 +33,7 @@
         @Test
         func `a caller that waits is admitted at the retry instant, and not before`() async throws {
             let clock = Clock.Test()
-            let limiter = Rate.Limiter<String, Clock.Test>([try Rate.Limit(1, per: .seconds(1))], clock: clock)
+            let limiter = Clock.Limiter<String, Clock.Test>([try Rate.Limit(1, per: .seconds(1))], clock: clock)
             let start = clock.now
             try await limiter.admission(for: "host")
             let task = Task.immediate { @MainActor in try await limiter.admission(for: "host") }
@@ -49,23 +49,23 @@
         @Test
         func `a waiter that is cancelled fails and consumes nothing`() async throws {
             let clock = Clock.Test()
-            let limiter = Rate.Limiter<String, Clock.Test>([try Rate.Limit(1, per: .seconds(1))], clock: clock)
+            let limiter = Clock.Limiter<String, Clock.Test>([try Rate.Limit(1, per: .seconds(1))], clock: clock)
             try await limiter.admission(for: "host")
             let task = Task.immediate { @MainActor in try await limiter.admission(for: "host") }
             task.cancel()
-            await #expect(throws: Rate.Limiter<String, Clock.Test>.Error.cancelled) { try await task.value }
+            await #expect(throws: Clock.Limiter<String, Clock.Test>.Error.cancelled) { try await task.value }
             await clock.advance(by: .seconds(1))
             #expect(await limiter.attempt(for: "host").admitted)
             let cancelled = Task { @MainActor in try await limiter.admission(0, for: "other") }
             cancelled.cancel()
-            await #expect(throws: Rate.Limiter<String, Clock.Test>.Error.cancelled) { try await cancelled.value }
+            await #expect(throws: Clock.Limiter<String, Clock.Test>.Error.cancelled) { try await cancelled.value }
         }
 
         @MainActor
         @Test
         func `a cost above the burst is impossible, and a waiter does not wait for it`() async throws {
-            let limiter = Rate.Limiter<String, Clock.Test>([try Rate.Limit(2, per: .seconds(1))], clock: Clock.Test())
-            await #expect(throws: Rate.Limiter<String, Clock.Test>.Error.impossible) { try await limiter.admission(3, for: "host") }
+            let limiter = Clock.Limiter<String, Clock.Test>([try Rate.Limit(2, per: .seconds(1))], clock: Clock.Test())
+            await #expect(throws: Clock.Limiter<String, Clock.Test>.Error.impossible) { try await limiter.admission(3, for: "host") }
             #expect(await limiter.attempt(2, for: "host").admitted)
         }
 
@@ -73,7 +73,7 @@
         @Test
         func `a caller follows a server's Retry-After: held for that long, then admitted`() async throws {
             let clock = Clock.Test()
-            let limiter = Rate.Limiter<String, Clock.Test>([try Rate.Limit(10, per: .seconds(1))], clock: clock)
+            let limiter = Clock.Limiter<String, Clock.Test>([try Rate.Limit(10, per: .seconds(1))], clock: clock)
             let start = clock.now
             await limiter.hold("host", for: .seconds(30))
             #expect(await limiter.attempt(for: "host").verdict == .refused(retry: start.advanced(by: .seconds(30))))
@@ -92,7 +92,7 @@
         func `strikes hold a key through the limiter, and a success forgives them`() async throws {
             let clock = Clock.Test()
             let backoff = try Rate.Limit.Backoff(first: .seconds(1), ceiling: .seconds(60))
-            let limiter = Rate.Limiter<String, Clock.Test>([try Rate.Limit(10, per: .seconds(1))], backoff: backoff, clock: clock)
+            let limiter = Clock.Limiter<String, Clock.Test>([try Rate.Limit(10, per: .seconds(1))], backoff: backoff, clock: clock)
             let start = clock.now
             #expect(await limiter.penalise("user") == start.advanced(by: .seconds(1)))
             #expect(await limiter.attempt(for: "user").verdict == .refused(retry: start.advanced(by: .seconds(1))))

@@ -23,7 +23,7 @@ let package = Package(
     ],
     traits: [
         .trait(name: "Dependency", description: "Clock Dependency: the keys `clock` and `continuousClock` of the dependency values"),
-        .trait(name: "Rate", description: "Clock Rate Limiter: `Rate.Limiter`, rate limits that tasks share, read against a clock"),
+        .trait(name: "Rate", description: "Clock Rate Limiter: `Clock.Limiter`, rate limits that tasks share, read against a clock"),
         .trait(name: "Interposed", description: "Clock Interposed: `Clock.Interposed`, the process's uptime that a test freezes and moves on"),
     ],
     dependencies: [

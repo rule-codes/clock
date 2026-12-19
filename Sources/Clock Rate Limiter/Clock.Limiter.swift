@@ -4,7 +4,7 @@
         public import Clock_Concurrency
         public import Rate
 
-        extension Rate {
+        extension Clock {
             public actor Limiter<Key: Hashable & Sendable, Timer: Clock.Nonsending> where Timer.Duration == Swift.Duration {
                 nonisolated public let clock: Timer
 
@@ -19,7 +19,7 @@
             }
         }
 
-        extension Rate.Limiter {
+        extension Clock.Limiter {
             @inlinable
             public func attempt(_ cost: Cardinal = .one, for key: Key) -> Rate.Limit.Decision<Timer.Instant> {
                 table.attempt(cost, for: key, at: clock.now)
