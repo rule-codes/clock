@@ -7,7 +7,7 @@
     enum `Throttle Tests` {}
 
     extension `Throttle Tests` {
-        @Suite
+        @Suite(.timeLimit(.minutes(1)))
         struct `A limiter shares a table between tasks, and waits` {}
     }
 

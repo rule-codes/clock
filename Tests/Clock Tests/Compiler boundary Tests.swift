@@ -40,7 +40,7 @@
             "cannot assign value of type 'Tagged<Time, Coordinate<1, Duration>>' to type 'Clock.Continuous.Instant' (aka 'Tagged<Clock.Continuous, Tagged<Time, Coordinate<1, Duration>>>')",
     ]
 
-    @Test
+    @Test(.timeLimit(.minutes(1)))
     func `The compiler enforces domain and dimension boundaries`() throws {
         let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent()

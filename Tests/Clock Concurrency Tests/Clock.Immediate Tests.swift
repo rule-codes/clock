@@ -5,7 +5,7 @@ import Time
 enum `Clock.Immediate Tests` {}
 
 extension `Clock.Immediate Tests` {
-    @Suite
+    @Suite(.timeLimit(.minutes(1)))
     struct `Clock.Immediate` {
         @Test
         func `sleeping until a deadline adopts that deadline as now`() async throws {

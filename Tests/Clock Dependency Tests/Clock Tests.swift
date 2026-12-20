@@ -4,7 +4,7 @@
     import Dependency_Test_Support
     import Testing
 
-    @Suite(.dependencies)
+    @Suite(.dependencies, .timeLimit(.minutes(1)))
     struct `Clock Tests` {
 
         @Test

@@ -4,7 +4,7 @@ import Testing
 enum `Clock.Test Tests` {}
 
 extension `Clock.Test Tests` {
-    @Suite
+    @Suite(.timeLimit(.minutes(1)))
     struct `Clock.Test` {
         enum Reach: CaseIterable, Sendable {
             case direct, existential, erased

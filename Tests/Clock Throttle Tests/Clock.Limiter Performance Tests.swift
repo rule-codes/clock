@@ -4,7 +4,7 @@
     import Testing
 
     extension `Throttle Tests` {
-        @Suite(.serialized)
+        @Suite(.serialized, .timeLimit(.minutes(1)))
         struct Performance {}
     }
 

@@ -4,7 +4,7 @@
     import Dependency_Test_Support
     import Testing
 
-    @Suite
+    @Suite(.timeLimit(.minutes(1)))
     struct `Values Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}

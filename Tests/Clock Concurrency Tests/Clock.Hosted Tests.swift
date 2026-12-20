@@ -28,7 +28,7 @@ extension `Clock.Hosted Tests` {
 }
 
 extension `Clock.Hosted Tests` {
-    @Suite
+    @Suite(.timeLimit(.minutes(1)))
     struct Test {
         @Test
         func `now follows the host's elapsed time`() {
