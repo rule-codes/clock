@@ -14,7 +14,8 @@
             nonisolated(unsafe) var outcome: Result<Value, Failure>?
             var expired = deadline.hasExpired(at: now)
             await withoutActuallyEscaping(work) { work in
-                let lent = Clock.Lent(work: work)
+                // SAFETY: the work runs on the caller's actor while the caller waits for it, so the two never use a captured value at once.
+                nonisolated(unsafe) let lent = Clock.Lent(work: work)
                 await withTaskGroup(of: Bool.self) { group in
                     if expired {
                         group.cancelAll()
@@ -56,8 +57,7 @@
     }
 
     extension Clock {
-        // SAFETY: the work runs on the caller's actor while the caller waits for it, so the two never use a captured value at once.
-        fileprivate struct Lent<Value: ~Copyable, Failure: Swift.Error>: @unchecked Sendable {
+        fileprivate struct Lent<Value: ~Copyable, Failure: Swift.Error> {
             let work: nonisolated(nonsending) () async throws(Failure) -> Value
         }
     }
