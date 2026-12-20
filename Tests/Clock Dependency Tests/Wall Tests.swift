@@ -37,7 +37,7 @@
         @Test(.timeLimit(.minutes(1)))
         func `live suspending clock sleeps and the test one is immediate`() async throws {
             try await withDependencies(mode: .test) {
-                @Dependency(\.suspendingClock) var clock
+                @Dependency(\.suspending) var clock
                 try await clock.sleep(for: .seconds(2))
             }
         }

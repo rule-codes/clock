@@ -67,7 +67,7 @@
         @Test
         func `test mode resolves the continuous clock to an immediate clock`() async throws {
             try await withDependencies(mode: .test) {
-                @Dependency(\.continuousClock) var clock
+                @Dependency(\.continuous) var clock
 
                 let wall = ContinuousClock()
                 let start = wall.now

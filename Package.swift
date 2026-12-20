@@ -22,7 +22,7 @@ let package = Package(
         .library(name: "Clock Interposed Interposition", type: .dynamic, targets: ["Clock Interposed Interposition", "Clock Quartz Core"]),
     ],
     traits: [
-        .trait(name: "Dependency", description: "Clock Dependency: the keys `clock`, `continuousClock`, `suspendingClock` and `now` of the dependency values"),
+        .trait(name: "Dependency", description: "Clock Dependency: the keys `clock`, `continuous`, `suspending` and `now` of the dependency values"),
         .trait(name: "Throttle", description: "Clock Throttle: `Clock.Limiter`, throttles that tasks share, read against a clock"),
         .trait(name: "Interposed", description: "Clock Interposed: `Clock.Interposed`, the process's uptime that a test freezes and moves on"),
     ],
@@ -46,7 +46,7 @@ let package = Package(
             name: "Clock Throttle",
             dependencies: [
                 .target(name: "Clock Concurrency"),
-                .product(name: "Cardinal", package: "cardinal"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Throttle"])),
                 .product(name: "Throttle", package: "throttle", condition: .when(traits: ["Throttle"])),
             ],
             path: "Sources/Clock Throttle"
@@ -64,9 +64,9 @@ let package = Package(
             name: "Clock Interposed",
             dependencies: [
                 .target(name: "Clock Concurrency"),
-                .product(name: "Rate", package: "rate"),
-                .product(name: "Tagged", package: "tagged"),
-                .product(name: "Time", package: "time"),
+                .product(name: "Rate", package: "rate", condition: .when(traits: ["Interposed"])),
+                .product(name: "Tagged", package: "tagged", condition: .when(traits: ["Interposed"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Interposed"])),
             ],
             path: "Sources/Clock Interposed"
         ),
@@ -129,8 +129,8 @@ let package = Package(
             name: "Clock Dependency",
             dependencies: [
                 .target(name: "Clock Concurrency"),
-                .product(name: "Dependency", package: "dependency"),
-                .product(name: "Time", package: "time"),
+                .product(name: "Dependency", package: "dependency", condition: .when(traits: ["Dependency"])),
+                .product(name: "Time", package: "time", condition: .when(traits: ["Dependency"])),
             ],
             path: "Sources/Clock Dependency"
         ),

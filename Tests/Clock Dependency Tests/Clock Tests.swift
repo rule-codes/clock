@@ -9,7 +9,7 @@
 
         @Test
         func `The default continuous clock sleeps`() async throws {
-            @Dependency(\.continuousClock) var clock
+            @Dependency(\.continuous) var clock
             try await clock.sleep(for: .zero)
         }
 
@@ -17,9 +17,9 @@
         func `An overriding clock receives the sleeps`() async throws {
             let sleeps = Recorder<Swift.Duration>()
             try await withDependencies {
-                $0.continuousClock = Clock.Recording(sleeps: sleeps)
+                $0.continuous = Clock.Recording(sleeps: sleeps)
             } operation: {
-                @Dependency(\.continuousClock) var clock
+                @Dependency(\.continuous) var clock
                 try await clock.sleep(for: .seconds(5))
                 try await clock.sleep(for: .milliseconds(250))
             }

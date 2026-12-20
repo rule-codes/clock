@@ -13,12 +13,12 @@
     extension Dependency.Values {
 
         #if hasFeature(Embedded)
-            public var continuousClock: Clock.Hosted {
+            public var continuous: Clock.Hosted {
                 get { self[Clock.Key.Continuous.self] }
                 set { self[Clock.Key.Continuous.self] = newValue }
             }
         #else
-            public var continuousClock: any Clock.Nonsending<Swift.Duration> {
+            public var continuous: any Clock.Nonsending<Swift.Duration> {
                 get { self[Clock.Key.Continuous.self] }
                 set { self[Clock.Key.Continuous.self] = newValue }
             }
@@ -28,12 +28,12 @@
     extension Dependency.Values {
 
         #if hasFeature(Embedded)
-            public var suspendingClock: Clock.Hosted {
+            public var suspending: Clock.Hosted {
                 get { self[Clock.Key.Suspending.self] }
                 set { self[Clock.Key.Suspending.self] = newValue }
             }
         #else
-            public var suspendingClock: any Clock.Nonsending<Swift.Duration> {
+            public var suspending: any Clock.Nonsending<Swift.Duration> {
                 get { self[Clock.Key.Suspending.self] }
                 set { self[Clock.Key.Suspending.self] = newValue }
             }
