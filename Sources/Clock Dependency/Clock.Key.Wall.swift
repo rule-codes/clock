@@ -30,7 +30,7 @@
                 static var liveValue: Clock.Wall {
                     Clock.Wall(read: {
                         var file = FILETIME()
-                        GetSystemTimePreciseAsFileTime(&file)
+                        unsafe GetSystemTimePreciseAsFileTime(&file)
                         let ticks = (UInt64(file.dwHighDateTime) << 32) | UInt64(file.dwLowDateTime)
                         let sinceUnixEpoch = Int64(ticks) - 116_444_736_000_000_000
                         let seconds = sinceUnixEpoch.quotientAndRemainder(dividingBy: 10_000_000)
