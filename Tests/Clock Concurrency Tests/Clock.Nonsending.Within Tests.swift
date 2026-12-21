@@ -1,5 +1,4 @@
 import Clock_Concurrency
-import Foundation
 import Testing
 
 @MainActor
@@ -121,25 +120,21 @@ struct `Clock.Nonsending.within Tests` {
     }
 }
 
-private final class Ended: @unchecked Sendable {
-    private let lock = NSLock()
-    private var flag = false
-    var value: Bool { lock.withLock { flag } }
-    private var held: CheckedContinuation<Void, Never>?
-    func set() { lock.withLock { flag = true } }
+@MainActor
+private final class Ended {
+    private(set) var value = false
     private var released = false
+    private var held: CheckedContinuation<Void, Never>?
+
+    func set() { value = true }
+
     func hold(_ continuation: CheckedContinuation<Void, Never>) {
-        let now = lock.withLock { () -> Bool in
-            if !released { held = continuation }
-            return released
-        }
-        if now { continuation.resume() }
+        if released { continuation.resume() } else { held = continuation }
     }
+
     func release() {
-        let waiting = lock.withLock { () -> CheckedContinuation<Void, Never>? in
-            released = true
-            return held
-        }
-        waiting?.resume()
+        released = true
+        held?.resume()
+        held = nil
     }
 }
