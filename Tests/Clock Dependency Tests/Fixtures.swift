@@ -3,6 +3,7 @@
     import Synchronization
 
     final class Recorder<Element: Sendable>: Sendable {
+        // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
         private let storage = Mutex<[Element]>([])
 
         func append(_ element: Element) {

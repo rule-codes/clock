@@ -6,7 +6,9 @@ enum `Clock.Hosted Tests` {}
 
 extension `Clock.Hosted Tests` {
     final class Host: Sendable {
+        // SAFETY: a Mutex, not an actor: the clock reads this from a synchronous requirement; no atomic holds a time value.
         let elapsed = Mutex(Swift.Duration.zero)
+        // SAFETY: a Mutex, not an actor: it guards only short appends and reads of this record, none across an await; no atomic holds a collection.
         let timers = Mutex<[(delay: Swift.Duration, fire: @Sendable () -> Void)]>([])
         let scheduled: AsyncStream<Void>
         let continuation: AsyncStream<Void>.Continuation
@@ -45,24 +47,24 @@ extension `Clock.Hosted Tests` {
         func `a sleep asks the host for a timer of the remaining time and wakes when it fires`() async throws {
             let host = Host()
             let clock = host.clock
-            let woke = Mutex(false)
+            let woke = Atomic<Bool>(false)
 
             let task = Task {
                 try await clock.sleep(for: .seconds(5))
-                woke.withLock { $0 = true }
+                woke.store(true, ordering: .sequentiallyConsistent)
             }
             for await _ in host.scheduled { break }
 
             let timers = host.timers.withLock { $0 }
             #expect(timers.count == 1)
             #expect(timers.first?.delay == .seconds(5))
-            #expect(!woke.withLock { $0 })
+            #expect(woke.load(ordering: .sequentiallyConsistent) == false)
 
             host.elapsed.withLock { $0 = .seconds(5) }
             timers.first?.fire()
             try await task.value
 
-            #expect(woke.withLock { $0 })
+            #expect(woke.load(ordering: .sequentiallyConsistent) == true)
         }
 
         @Test
