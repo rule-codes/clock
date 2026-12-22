@@ -32,3 +32,15 @@ extension Clock.Hosted: Clock.Nonsending {}
 extension Clock.Immediate: Clock.Nonsending {}
 
 extension Clock.Unimplemented: Clock.Nonsending {}
+
+extension Clock.Nonsending {
+    public func run(
+        every interval: Duration,
+        _ pass: nonisolated(nonsending) () async -> Bool
+    ) async {
+        while !Task.isCancelled {
+            guard await !pass() else { continue }
+            do { try await sleep(for: interval) } catch { return }
+        }
+    }
+}
