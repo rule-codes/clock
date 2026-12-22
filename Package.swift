@@ -133,7 +133,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Clock Concurrency"),
                 .target(name: "Clock Dependency"),
-                .product(name: "Dependency Test Support", package: "dependency"),
+                .product(name: "Dependency Test Support", package: "dependency", condition: .when(traits: ["Dependency"])),
                 .product(name: "Time", package: "time"),
             ],
             path: "Tests/Clock Dependency Tests"
