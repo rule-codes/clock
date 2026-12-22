@@ -32,10 +32,7 @@ extension Clock.Test.Suspensions {
         ) async throws(CancellationError)
     {
         if Task.isCancelled { throw CancellationError() }
-        let caller: (any Actor)? = #isolation
-        guard let isolation = caller else {
-            preconditionFailure()
-        }
+        let isolation: (any Actor)? = #isolation
 
         let place = timeline.withLock { $0.reserve() }
 
@@ -78,7 +75,7 @@ extension Clock.Test.Suspensions {
         }
     }
 
-    private func wake(_ entry: Entry, on isolation: isolated any Actor) async {
+    private func wake(_ entry: Entry, on isolation: isolated (any Actor)?) async {
         await withCheckedContinuation { (advancement: CheckedContinuation<Void, Never>) in
             entry.continuation.resume(returning: Clock.Test.Acknowledgement(continuation: advancement))
         }

@@ -58,6 +58,23 @@ extension `Clock.Test.Suspensions Tests` {
             try await task.value
         }
 
+        @Test
+        func `an advance wakes a wait that no actor isolates`() async throws {
+            let suspensions = Clock.Test.Suspensions<Int>(now: 0)
+            let (entered, entry) = AsyncStream<Void>.makeStream()
+            let task = Task { @concurrent in
+                try await suspensions.wait(until: 1) { _ in
+                    entry.finish()
+                    return false
+                }
+            }
+            for await _ in entered {}
+
+            await suspensions.advance(to: 1)
+            #expect(suspensions.isEmpty)
+            try await task.value
+        }
+
         @MainActor
         @Test
         func `a cancelled wait is withdrawn and throws`() async {
