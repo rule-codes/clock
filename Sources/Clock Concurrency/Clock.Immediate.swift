@@ -5,11 +5,11 @@ public import _Concurrency
 
 extension Clock {
     public final class Immediate: _Concurrency::Clock, Sendable {
-        // SAFETY: `now` is synchronous by `_Concurrency.Clock`, so no actor can hold the state; it is compound (now and resolution), so no atomic can.
-        private let state: Lock<State>
+        // SAFETY: `now` is synchronous by `_Concurrency.Clock`, so no actor can hold it, and an instant is wider than an atomic of the standard library.
+        private let current: Lock<Instant>
 
         public init(now: Instant = .init(Time.Instant(secondsSinceUnixEpoch: 0))) {
-            self.state = Lock(State(now: now, minimumResolution: .zero))
+            self.current = Lock(now)
         }
     }
 }
@@ -18,12 +18,7 @@ extension Clock.Immediate {
     public typealias Instant = Tagged<Clock.Immediate, Time.Instant>
 
     public var now: Instant {
-        state.withLock { $0.now }
-    }
-
-    public var minimumResolution: Swift.Duration {
-        get { state.withLock { $0.minimumResolution } }
-        set { state.withLock { $0.minimumResolution = newValue } }
+        current.withLock { $0 }
     }
 
     nonisolated(nonsending)
@@ -33,17 +28,10 @@ extension Clock.Immediate {
         ) async throws
     {
         if Task.isCancelled { throw CancellationError() }
-        state.withLock { state in
-            if state.now < deadline {
-                state.now = deadline
+        current.withLock { now in
+            if now < deadline {
+                now = deadline
             }
         }
-    }
-}
-
-extension Clock.Immediate {
-    fileprivate struct State: Sendable {
-        var now: Instant
-        var minimumResolution: Duration
     }
 }

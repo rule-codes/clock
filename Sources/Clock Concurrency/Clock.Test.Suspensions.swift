@@ -34,12 +34,7 @@ extension Clock.Test.Suspensions {
         if Task.isCancelled { throw CancellationError() }
         let caller: (any Actor)? = #isolation
         guard let isolation = caller else {
-            preconditionFailure(
-                """
-                'Clock.Test' cannot sleep in nonisolated contexts because it cannot be deterministically \
-                tested. Call 'sleep' from actor-isolated code.
-                """
-            )
+            preconditionFailure()
         }
 
         let place = timeline.withLock { $0.reserve() }

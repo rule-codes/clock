@@ -25,5 +25,29 @@
             }
             #expect(sleeps.elements == [.seconds(5), .milliseconds(250)])
         }
+
+        @Test
+        func `An overriding suspending clock receives the sleeps, and the continuous clock does not`() async throws {
+            let sleeps = Recorder<Swift.Duration>()
+            try await withDependencies {
+                $0.suspending = Clock.Recording(sleeps: sleeps)
+            } operation: {
+                @Dependency(\.suspending) var suspending
+                @Dependency(\.continuous) var continuous
+                try await suspending.sleep(for: .seconds(5))
+                try await continuous.sleep(for: .zero)
+            }
+            #expect(sleeps.elements == [.seconds(5)])
+        }
+
+        @Test
+        func `Live, each key is the system's own clock of its name`() {
+            withDependencies(mode: .live) {
+                @Dependency(\.continuous) var continuous
+                @Dependency(\.suspending) var suspending
+                #expect(continuous is ContinuousClock)
+                #expect(suspending is SuspendingClock)
+            }
+        }
     }
 #endif

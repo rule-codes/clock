@@ -1,3 +1,3 @@
 extension Clock.Test.Suspension {
-    @frozen public struct Error: Swift.Error, Sendable {}
+    @frozen public struct Error: Swift.Error, Hashable {}
 }

@@ -6,3 +6,4 @@ extension Clock {
 }
 
 extension Clock.Interruption: Equatable where Failure: Equatable {}
+extension Clock.Interruption: Hashable where Failure: Hashable {}

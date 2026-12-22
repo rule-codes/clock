@@ -17,7 +17,5 @@
         #endif
 
         static var testValue: Clock.`Any`<Swift.Duration> { Clock.`Any`(Clock.Immediate()) }
-
-        static var previewValue: Clock.`Any`<Swift.Duration> { Clock.`Any`(Clock.Immediate()) }
     }
 #endif

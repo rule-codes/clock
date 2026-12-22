@@ -1,4 +1,4 @@
-#if Interposed
+#if Interposed && canImport(Darwin)
     public import Clock_Concurrency
     public import Rate
     public import Tagged

@@ -1,7 +1,5 @@
-#if Interposed
-    #if canImport(Darwin)
-        import Darwin
-    #endif
+#if Interposed && canImport(Darwin)
+    import Darwin
 
     extension Clock.Interposed {
         @usableFromInline struct Library: Sendable {
@@ -15,34 +13,26 @@
 
     extension Clock.Interposed.Library {
         static var found: Self? {
-            #if canImport(Darwin)
-                let everywhere = unsafe UnsafeMutableRawPointer(bitPattern: -2)
-                guard
-                    let freeze = unsafe dlsym(everywhere, "interposed_clock_freeze"),
-                    let frozen = unsafe dlsym(everywhere, "interposed_clock_frozen"),
-                    let advance = unsafe dlsym(everywhere, "interposed_clock_advance"),
-                    let elapsed = unsafe dlsym(everywhere, "interposed_clock_elapsed"),
-                    let probe = unsafe dlsym(everywhere, "interposed_clock_probe")
-                else { return nil }
-                return unsafe Self(
-                    freeze: unsafeBitCast(freeze, to: (@convention(c) () -> Void).self),
-                    frozen: unsafeBitCast(frozen, to: (@convention(c) () -> Int32).self),
-                    advance: unsafeBitCast(advance, to: (@convention(c) (UInt64) -> Void).self),
-                    elapsed: unsafeBitCast(elapsed, to: (@convention(c) () -> UInt64).self),
-                    probe: unsafeBitCast(probe, to: (@convention(c) () -> Void).self)
-                )
-            #else
-                return nil
-            #endif
+            let everywhere = unsafe UnsafeMutableRawPointer(bitPattern: -2)
+            guard
+                let freeze = unsafe dlsym(everywhere, "interposed_clock_freeze"),
+                let frozen = unsafe dlsym(everywhere, "interposed_clock_frozen"),
+                let advance = unsafe dlsym(everywhere, "interposed_clock_advance"),
+                let elapsed = unsafe dlsym(everywhere, "interposed_clock_elapsed"),
+                let probe = unsafe dlsym(everywhere, "interposed_clock_probe")
+            else { return nil }
+            return unsafe Self(
+                freeze: unsafeBitCast(freeze, to: (@convention(c) () -> Void).self),
+                frozen: unsafeBitCast(frozen, to: (@convention(c) () -> Int32).self),
+                advance: unsafeBitCast(advance, to: (@convention(c) (UInt64) -> Void).self),
+                elapsed: unsafeBitCast(elapsed, to: (@convention(c) () -> UInt64).self),
+                probe: unsafeBitCast(probe, to: (@convention(c) () -> Void).self)
+            )
         }
 
         func hooked() -> Bool {
-            #if canImport(Darwin)
-                probe()
-                return mach_absolute_time() == .max
-            #else
-                return false
-            #endif
+            probe()
+            return mach_absolute_time() == .max
         }
     }
 #endif

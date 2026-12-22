@@ -1,3 +1,3 @@
 import Clock
 
-let invalid = Clock.Continuous().now
+let invalid = Clock.Continuous.now

@@ -3,10 +3,7 @@ internal import Time
 
 extension Clock {
 
-    @frozen public struct Suspending: Sendable {
-        @inlinable
-        public init() {}
-    }
+    @frozen public enum Suspending {}
 }
 
 extension Clock.Suspending {

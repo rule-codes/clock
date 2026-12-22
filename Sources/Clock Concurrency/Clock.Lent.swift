@@ -34,7 +34,7 @@
             switch unsafe outcome.take() {
             case .success(let value): return value
             case .failure(let error): throw expired ? .expired(error) : .failed(error)
-            case nil: preconditionFailure("the group waits for the work")
+            case nil: preconditionFailure()
             }
         }
 

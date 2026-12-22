@@ -1,4 +1,4 @@
-#if Interposed
+#if Interposed && canImport(Darwin)
     public import Tagged
     public import Time
 

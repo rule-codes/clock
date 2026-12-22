@@ -1,4 +1,4 @@
-#if Interposed
+#if Interposed && canImport(Darwin)
     import Synchronization
 
     extension Clock.Interposed {

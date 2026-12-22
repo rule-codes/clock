@@ -1,4 +1,3 @@
-import Lock
 public import Tagged
 public import Time
 import _Concurrency
@@ -6,12 +5,9 @@ import _Concurrency
 extension Clock {
     public final class Test: Clock.Nonsending, Sendable {
         private let suspensions: Suspensions<Instant>
-        // SAFETY: `minimumResolution` is a synchronous property of `_Concurrency.Clock`, and `Duration` is two words, which no atomic of the standard library holds.
-        private let resolution: Lock<Duration>
 
         public init(now: Instant = .init(Time.Instant(secondsSinceUnixEpoch: 0))) {
             self.suspensions = Suspensions(now: now)
-            self.resolution = Lock(.zero)
         }
     }
 }
@@ -26,11 +22,6 @@ extension Clock.Test {
         suspensions.now
     }
 
-    public var minimumResolution: Duration {
-        get { resolution.withLock { $0 } }
-        set { resolution.withLock { $0 = newValue } }
-    }
-
     nonisolated(nonsending)
         public func sleep(
             until deadline: Instant,
@@ -41,12 +32,12 @@ extension Clock.Test {
     }
 
     public func advance(by duration: Duration = .zero) async {
-        precondition(duration >= .zero, "A test clock cannot move backwards")
+        precondition(duration >= .zero)
         await advance(to: now.advanced(by: duration))
     }
 
     public func advance(to deadline: Instant) async {
-        precondition(deadline >= suspensions.now, "A test clock cannot move backwards")
+        precondition(deadline >= suspensions.now)
         await suspensions.advance(to: deadline)
     }
 

@@ -31,8 +31,6 @@ extension Clock.Hosted: Clock.Nonsending {}
 
 extension Clock.Immediate: Clock.Nonsending {}
 
-extension Clock.Unimplemented: Clock.Nonsending {}
-
 extension Clock.Nonsending {
     public func run(
         every interval: Duration,
