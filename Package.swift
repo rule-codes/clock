@@ -28,11 +28,6 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/rule-codes/compiler", branch: "main"),
-        .package(
-            url: "https://github.com/rule-codes/point",
-            branch: "main",
-            traits: ["Affine"]
-        ),
         .package(url: "https://github.com/rule-codes/dependency", branch: "main"),
         .package(url: "https://github.com/rule-codes/tagged", branch: "main"),
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
@@ -117,7 +112,6 @@ let package = Package(
         .testTarget(
             name: "Clock Tests",
             dependencies: [
-                .product(name: "Point", package: "point"),
                 .target(name: "Clock"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
