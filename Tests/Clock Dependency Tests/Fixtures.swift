@@ -16,7 +16,7 @@
     }
 
     extension Clock {
-        struct Recording: Clock.Nonsending {
+        struct Recording: Clock.`Protocol` {
             struct Instant: InstantProtocol {
                 var offset: Swift.Duration
 

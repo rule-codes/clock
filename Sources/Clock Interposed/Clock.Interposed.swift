@@ -5,7 +5,7 @@
     public import Time
 
     extension Clock {
-        @frozen public struct Interposed: Clock.Nonsending, Sendable {
+        @frozen public struct Interposed: Clock.`Protocol`, Sendable {
             let library: Library
 
             public init() throws(Error) {

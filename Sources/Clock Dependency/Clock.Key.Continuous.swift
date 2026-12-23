@@ -22,11 +22,11 @@
         }
 
         extension Clock.Key.Continuous {
-            typealias Value = any Clock.Nonsending<Swift.Duration>
+            typealias Value = any Clock.`Protocol`<Swift.Duration>
 
-            static var liveValue: any Clock.Nonsending<Swift.Duration> { ContinuousClock() }
+            static var liveValue: any Clock.`Protocol`<Swift.Duration> { ContinuousClock() }
 
-            static var testValue: any Clock.Nonsending<Swift.Duration> { Clock.Immediate() }
+            static var testValue: any Clock.`Protocol`<Swift.Duration> { Clock.Immediate() }
         }
     #endif
 #endif

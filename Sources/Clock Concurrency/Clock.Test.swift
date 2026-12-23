@@ -3,7 +3,7 @@ public import Time
 import _Concurrency
 
 extension Clock {
-    public final class Test: Clock.Nonsending, Sendable {
+    public final class Test: Clock.`Protocol`, Sendable {
         private let suspensions: Suspensions<Instant>
 
         public init(now: Instant = .init(Time.Instant(secondsSinceUnixEpoch: 0))) {

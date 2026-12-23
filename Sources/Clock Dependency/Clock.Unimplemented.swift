@@ -5,7 +5,7 @@
     import _Concurrency
 
     extension Clock {
-        struct Unimplemented: Clock.Nonsending, Sendable {}
+        struct Unimplemented: Clock.`Protocol`, Sendable {}
     }
 
     extension Clock.Unimplemented {

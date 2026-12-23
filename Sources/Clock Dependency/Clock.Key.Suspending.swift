@@ -22,11 +22,11 @@
         }
 
         extension Clock.Key.Suspending {
-            typealias Value = any Clock.Nonsending<Swift.Duration>
+            typealias Value = any Clock.`Protocol`<Swift.Duration>
 
-            static var liveValue: any Clock.Nonsending<Swift.Duration> { SuspendingClock() }
+            static var liveValue: any Clock.`Protocol`<Swift.Duration> { SuspendingClock() }
 
-            static var testValue: any Clock.Nonsending<Swift.Duration> { Clock.Immediate() }
+            static var testValue: any Clock.`Protocol`<Swift.Duration> { Clock.Immediate() }
         }
     #endif
 #endif

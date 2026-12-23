@@ -27,7 +27,7 @@ extension `Clock.Test Tests` {
                     }
 
                 case .existential, .erased:
-                    let clock: any Clock.Nonsending<Swift.Duration> = reach == .erased ? Clock.`Any`(test) : test
+                    let clock: any Clock.`Protocol`<Swift.Duration> = reach == .erased ? Clock.`Any`(test) : test
                     task = Task.immediate { @MainActor in
                         for _ in 0..<3 {
                             try await clock.sleep(for: .milliseconds(140))
@@ -58,7 +58,7 @@ extension `Clock.Test Tests` {
 
         @MainActor
         @Test(arguments: Reach.allCases)
-        func `sleep(until:tolerance:) through some Clock.Nonsending wakes on the caller's actor`(_ reach: Reach) async {
+        func `sleep(until:tolerance:) through some Clock.Protocol wakes on the caller's actor`(_ reach: Reach) async {
             for _ in 0..<100 {
                 let test = Clock.Test()
                 let sleeper = Sleeper()
@@ -68,7 +68,7 @@ extension `Clock.Test Tests` {
                     task = await sleeper.start(on: test, times: 3)
 
                 case .existential:
-                    let clock: any Clock.Nonsending<Swift.Duration> = test
+                    let clock: any Clock.`Protocol`<Swift.Duration> = test
                     task = await sleeper.start(on: clock, times: 3)
 
                 case .erased:
@@ -109,13 +109,13 @@ final class Ticks {
 actor Sleeper {
     var count = 0
 
-    func start(on clock: some Clock.Nonsending<Swift.Duration>, times: Int) -> Task<Void, Never> {
+    func start(on clock: some Clock.`Protocol`<Swift.Duration>, times: Int) -> Task<Void, Never> {
         Task.immediate { [self] in
             await sleep(on: clock, times: times)
         }
     }
 
-    func sleep(on clock: some Clock.Nonsending<Swift.Duration>, times: Int) async {
+    func sleep(on clock: some Clock.`Protocol`<Swift.Duration>, times: Int) async {
         for _ in 0..<times {
             do {
                 try await clock.sleep(until: clock.now.advanced(by: .seconds(1)), tolerance: nil)

@@ -73,7 +73,8 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Clock.Immediate` (class)
 - `Clock.Immediate.Instant` (typealias)
 - `Clock.Interruption` (enum)
-- `Clock.Nonsending` (protocol)
+- `Clock.Nonsending` (typealias)
+- `Clock.Protocol` (protocol)
 - `Clock.Test` (class)
 - `Clock.Test.Duration` (typealias)
 - `Clock.Test.Instant` (typealias)
@@ -99,7 +100,9 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 ## Notice
 
-The test clock and the nonsending clock protocol (`Sources/Clock Concurrency/Clock.Test*.swift`, `Sources/Clock Concurrency/Clock.Nonsending.swift`, and one test in `Tests/Clock Concurrency Tests/Clock.Test Tests.swift`) are ported from [pointfreeco/swift-clocks](https://github.com/pointfreeco/swift-clocks).
+``Clock.`Protocol` `` differs from Swift's own `Clock` in one way: its `sleep` keeps its caller's actor.
+
+The test clock and that protocol (`Sources/Clock Concurrency/Clock.Test*.swift`, `Sources/Clock Concurrency/Clock.Protocol.swift`, and one test in `Tests/Clock Concurrency Tests/Clock.Test Tests.swift`) are ported from [pointfreeco/swift-clocks](https://github.com/pointfreeco/swift-clocks).
 
 Those parts are under the MIT License:
 

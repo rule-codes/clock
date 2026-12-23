@@ -1,7 +1,7 @@
 #if !hasFeature(Embedded)
     public import Clock
 
-    extension Clock.Nonsending {
+    extension Clock.`Protocol` {
         public func within<Value: ~Copyable, Failure: Swift.Error>(
             _ deadline: Clock.Deadline<Instant>,
             isolation: isolated (any Actor)? = #isolation,

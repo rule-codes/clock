@@ -3,7 +3,7 @@ import Testing
 
 @MainActor
 @Suite
-struct `Clock.Nonsending Tests` {
+struct `Clock.Protocol Tests` {
     final class Passes {
         var count = 0
     }

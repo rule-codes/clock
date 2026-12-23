@@ -5,7 +5,7 @@
         public import Throttle
 
         extension Clock {
-            public actor Limiter<Key: Hashable & Sendable, Timer: Clock.Nonsending> where Timer.Duration == Swift.Duration {
+            public actor Limiter<Key: Hashable & Sendable, Timer: Clock.`Protocol`> where Timer.Duration == Swift.Duration {
                 nonisolated public let clock: Timer
 
                 @usableFromInline

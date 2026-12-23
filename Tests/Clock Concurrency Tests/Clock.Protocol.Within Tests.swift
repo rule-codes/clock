@@ -3,7 +3,7 @@ import Testing
 
 @MainActor
 @Suite(.timeLimit(.minutes(1)))
-struct `Clock.Nonsending.within Tests` {
+struct `Clock.Protocol.within Tests` {
     enum Cut: Swift.Error { case cut }
 
     struct Reader: ~Copyable {

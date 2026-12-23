@@ -8,7 +8,7 @@ extension Clock {
         // REASON: it forwards `sleep(until:tolerance:)` of the wrapped clock, a requirement of `_Concurrency.Clock` that throws untyped.
         private let _sleep: @Sendable (D, D?) async throws -> Void
 
-        public init<C: Clock.Nonsending>(_ clock: C)
+        public init<C: Clock.`Protocol`>(_ clock: C)
         where C.Duration == D, C: Sendable, C.Instant: Sendable {
             let origin = clock.now
             self._now = { origin.duration(to: clock.now) }
@@ -20,7 +20,7 @@ extension Clock {
     }
 }
 
-extension Clock.`Any`: Clock.Nonsending {
+extension Clock.`Any`: Clock.`Protocol` {
     public var now: Instant { Instant(offset: _now()) }
 
     public var minimumResolution: D { _minimumResolution() }
