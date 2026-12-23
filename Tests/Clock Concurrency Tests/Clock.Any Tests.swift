@@ -16,4 +16,28 @@ struct `Clock.Any Tests` {
         #expect(!(start < start))
         #expect(!(start.advanced(by: .nanoseconds(1)) < start))
     }
+
+    @Test
+    func `a clock that is not a Clock.Protocol is erased, and sleeps until the instant at the offset`() async {
+        let clock = Refusing()
+        let erased = Clock.`Any`(clock)
+        #expect(erased.minimumResolution == .nanoseconds(7))
+        let refusal = await #expect(throws: Refusing.Refusal.self) {
+            try await erased.sleep(until: erased.now.advanced(by: .seconds(3)), tolerance: nil)
+        }
+        #expect(refusal?.deadline == clock.now.advanced(by: .seconds(3)))
+    }
+}
+
+private struct Refusing: _Concurrency.Clock {
+    struct Refusal: Swift.Error {
+        let deadline: ContinuousClock.Instant
+    }
+
+    let now = ContinuousClock.now
+    let minimumResolution = Duration.nanoseconds(7)
+
+    func sleep(until deadline: ContinuousClock.Instant, tolerance: Duration?) async throws {
+        throw Refusal(deadline: deadline)
+    }
 }

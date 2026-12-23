@@ -17,6 +17,15 @@ extension Clock {
                 try await clock.sleep(until: origin.advanced(by: offset), tolerance: tolerance)
             }
         }
+
+        public init<C: _Concurrency::Clock>(_ clock: C) where C.Duration == D {
+            let origin = clock.now
+            self._now = { origin.duration(to: clock.now) }
+            self._minimumResolution = { clock.minimumResolution }
+            self._sleep = { offset, tolerance in
+                try await clock.sleep(until: origin.advanced(by: offset), tolerance: tolerance)
+            }
+        }
     }
 }
 
