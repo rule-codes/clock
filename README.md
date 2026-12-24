@@ -73,7 +73,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Clock.Immediate` (class)
 - `Clock.Immediate.Instant` (typealias)
 - `Clock.Interruption` (enum)
-- `Clock.Nonsending` (typealias)
 - `Clock.Protocol` (protocol)
 - `Clock.Test` (class)
 - `Clock.Test.Duration` (typealias)
