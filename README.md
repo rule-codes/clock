@@ -11,9 +11,9 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.package(url: "https://github.com/rule-codes/clock", branch: "main")`
 - `.product(name: "Clock", package: "clock")`
 - `.product(name: "Clock Concurrency", package: "clock")`
-- `.product(name: "Clock Dependency", package: "clock")`
-- `.product(name: "Clock Throttle", package: "clock")`
-- `.product(name: "Clock Interposed", package: "clock")`
+- `.product(name: "Clock Dependency", package: "clock")`, which needs `traits: ["Dependency"]` on the `.package` line
+- `.product(name: "Clock Throttle", package: "clock")`, which needs `traits: ["Throttle"]` on the `.package` line
+- `.product(name: "Clock Interposed", package: "clock")`, which needs `traits: ["Interposed"]` on the `.package` line
 - `.product(name: "Clock Interposed Interposition", package: "clock")`
 
 ## Products
@@ -49,7 +49,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Clock.CPU.Process.Instant` (typealias)
 - `Clock.CPU.Thread` (enum)
 - `Clock.CPU.Thread.Instant` (typealias)
-- `Clock.Continuous` (struct)
+- `Clock.Continuous` (enum)
 - `Clock.Continuous.Deadline` (typealias)
 - `Clock.Continuous.Duration` (typealias)
 - `Clock.Continuous.Instant` (typealias)
@@ -58,7 +58,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Clock.Instant` (typealias)
 - `Clock.Monotonic` (enum)
 - `Clock.Monotonic.Instant` (typealias)
-- `Clock.Suspending` (struct)
+- `Clock.Suspending` (enum)
 - `Clock.Suspending.Deadline` (typealias)
 - `Clock.Suspending.Duration` (typealias)
 - `Clock.Suspending.Instant` (typealias)
@@ -67,7 +67,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Clock.Any` (struct)
 - `Clock.Any.Instant` (struct)
-- `Clock.Deadline.Next` (class)
 - `Clock.Hosted` (class)
 - `Clock.Hosted.Instant` (typealias)
 - `Clock.Immediate` (class)
@@ -82,15 +81,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Clock.Test.Suspensions` (class)
 - `Clock.Test.Timeline` (struct)
 - `Clock.Test.Timeline.Place` (struct)
-- `Clock.Unimplemented` (struct)
-- `Clock.Unimplemented.Instant` (typealias)
 - `Clock.Wall` (class)
-
-### Clock_Interposed
-
-- `Clock.Interposed` (struct)
-- `Clock.Interposed.Error` (enum)
-- `Clock.Interposed.Instant` (typealias)
 
 ### Clock_Throttle
 
@@ -99,22 +90,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Clock.Retry` (struct)
 - `Clock.Retry.Error` (enum)
 - `Clock.Retry.Verdict` (enum)
-
-## Sleeping until an instant of wall time
-
-``try await wall.sleep(until: instant, on: ContinuousClock())`` returns once `Clock.Wall` reads `instant` or later, at once when it already does, and throws `CancellationError` when the task is cancelled or the pacing clock's sleep fails.
-
-No platform is given a timer on the wall clock: Linux, Apple platforms, Windows and Embedded all check the wall at intervals, sleeping in between on the clock passed as `on`. The interval is `checking`, one second unless stated, and the last one is cut to the time that remains.
-
-The greatest delay is one interval, plus what the scheduler adds to a sleep:
-
-- after the instant;
-- after the system's clock is set forward past it;
-- after a machine that slept past it wakes, counted in time the machine is awake.
-
-A system clock set back is followed: the sleep lasts until the wall reads the instant.
-
-A test moves wall time by hand: build `Clock.Wall(read:)` over a value the test sets, pass a `Clock.Test` as `on`, and advance it by an interval. A wall that never moves, as `Clock.Wall(fixed:)`, ends a sleep for a later instant only by cancellation, so do not pace it with a `Clock.Immediate`.
 
 ## Notice
 
