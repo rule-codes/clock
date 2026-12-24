@@ -97,6 +97,22 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Clock.Limiter` (class)
 - `Clock.Limiter.Error` (enum)
 
+## Sleeping until an instant of wall time
+
+``try await wall.sleep(until: instant, on: ContinuousClock())`` returns once `Clock.Wall` reads `instant` or later, at once when it already does, and throws `CancellationError` when the task is cancelled or the pacing clock's sleep fails.
+
+No platform is given a timer on the wall clock: Linux, Apple platforms, Windows and Embedded all check the wall at intervals, sleeping in between on the clock passed as `on`. The interval is `checking`, one second unless stated, and the last one is cut to the time that remains.
+
+The greatest delay is one interval, plus what the scheduler adds to a sleep:
+
+- after the instant;
+- after the system's clock is set forward past it;
+- after a machine that slept past it wakes, counted in time the machine is awake.
+
+A system clock set back is followed: the sleep lasts until the wall reads the instant.
+
+A test moves wall time by hand: build `Clock.Wall(read:)` over a value the test sets, pass a `Clock.Test` as `on`, and advance it by an interval. A wall that never moves, as `Clock.Wall(fixed:)`, ends a sleep for a later instant only by cancellation, so do not pace it with a `Clock.Immediate`.
+
 ## Notice
 
 ``Clock.`Protocol` `` differs from Swift's own `Clock` in one way: its `sleep` keeps its caller's actor.
