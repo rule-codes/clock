@@ -1,0 +1,82 @@
+#if Throttle
+    #if !hasFeature(Embedded)
+        public import Cardinal
+        public import Clock_Concurrency
+        public import Throttle
+
+        extension Clock {
+            @frozen public struct Retry: Hashable, Sendable {
+                public let limit: Cardinal
+
+                public let backoff: Throttle.Backoff
+
+                @inlinable
+                public init(limit: Cardinal, backoff: Throttle.Backoff) {
+                    self.limit = limit
+                    self.backoff = backoff
+                }
+            }
+        }
+
+        extension Clock.Retry {
+            @inlinable
+            public func run<Value, Failure: Swift.Error, Timer: Clock.`Protocol`>(
+                on clock: Timer,
+                _ body: () async throws(Failure) -> Value,
+                again: (() throws(Failure) -> Value) -> Verdict
+            ) async throws(Error<Failure>) -> Value where Timer.Duration == Swift.Duration {
+                var generator = SystemRandomNumberGenerator()
+                return try await run(on: clock, jitter: 0, using: &generator, body, again: again)
+            }
+
+            @inlinable
+            public func run<Value, Failure: Swift.Error, Timer: Clock.`Protocol`>(
+                on clock: Timer,
+                jitter: Double,
+                using generator: inout some RandomNumberGenerator,
+                _ body: () async throws(Failure) -> Value,
+                again: (() throws(Failure) -> Value) -> Verdict
+            ) async throws(Error<Failure>) -> Value where Timer.Duration == Swift.Duration {
+                let share = Swift.min(Swift.max(jitter, 0), 1)
+                var strikes = Cardinal.zero
+                while true {
+                    let outcome: Result<Value, Failure>
+                    do throws(Failure) {
+                        outcome = .success(try await body())
+                    } catch {
+                        outcome = .failure(error)
+                    }
+                    var stated: Swift.Duration?
+                    var accepted = strikes >= limit
+                    if !accepted {
+                        switch again({ () throws(Failure) -> Value in try outcome.get() }) {
+                        case .done: accepted = true
+                        case .again: break
+
+                        case .after(let duration):
+                            stated = duration
+                            accepted = duration > backoff.ceiling
+                        }
+                    }
+                    if accepted {
+                        switch outcome {
+                        case .success(let value): return value
+                        case .failure(let failure): throw .failed(failure)
+                        }
+                    }
+                    strikes += .one
+                    var delay = stated ?? backoff.delay(after: strikes)
+                    if stated == nil, share > 0 {
+                        let cut = (delay * Double.random(in: 0...share, using: &generator)).attoseconds
+                        delay -= Swift.Duration(attoseconds: cut - cut % 1_000_000_000)
+                    }
+                    do {
+                        try await clock.sleep(for: delay)
+                    } catch {
+                        throw .cancelled
+                    }
+                }
+            }
+        }
+    #endif
+#endif

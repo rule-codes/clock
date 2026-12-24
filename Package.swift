@@ -51,6 +51,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Clock Concurrency"),
                 .target(name: "Clock Throttle"),
+                .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Throttle"])),
                 .product(name: "Throttle", package: "throttle", condition: .when(traits: ["Throttle"])),
             ],
             path: "Tests/Clock Throttle Tests"

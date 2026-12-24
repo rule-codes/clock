@@ -96,6 +96,9 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 
 - `Clock.Limiter` (class)
 - `Clock.Limiter.Error` (enum)
+- `Clock.Retry` (struct)
+- `Clock.Retry.Error` (enum)
+- `Clock.Retry.Verdict` (enum)
 
 ## Sleeping until an instant of wall time
 
