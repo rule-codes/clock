@@ -84,6 +84,57 @@ struct `Clock.Protocol.within Tests` {
     }
 
     @Test
+    func `a limit that starts later runs from its start, not from the call`() async throws {
+        let clock = Clock.Test()
+        let begun = clock.now
+        let (started, start) = AsyncStream<Void>.makeStream()
+        let (stated, state) = AsyncStream<Void>.makeStream()
+        let task = Task.immediate { @MainActor () -> (Clock.Interruption<Cut>?, Clock.Test.Instant) in
+            var reader = Reader()
+            do throws(Clock.Interruption<Cut>) {
+                try await clock.within(
+                    deadline: {
+                        for await _ in started { break }
+                        let deadline = clock.now.advanced(by: .seconds(5))
+                        state.yield()
+                        return .at(deadline)
+                    },
+                    work: { () async throws(Cut) in try await reader.wait(on: clock) }
+                )
+                return (nil, clock.now)
+            } catch {
+                return (error, clock.now)
+            }
+        }
+        await clock.advance(by: .seconds(20))
+        start.yield()
+        for await _ in stated { break }
+        await clock.advance(by: .seconds(5))
+        let (error, ended) = await task.value
+        #expect(error == Clock.Interruption.expired(Cut.cut))
+        #expect(ended == begun.advanced(by: .seconds(25)))
+        try clock.check()
+    }
+
+    @Test
+    func `a later deadline that is never leaves the work its own end`() async throws {
+        let clock = Clock.Test()
+        let (stated, state) = AsyncStream<Void>.makeStream()
+        let cancelled = try await clock.within(
+            deadline: {
+                state.yield()
+                return .never
+            },
+            work: { () async throws(Cut) in
+                for await _ in stated { break }
+                return Task.isCancelled
+            }
+        )
+        #expect(!cancelled)
+        try clock.check()
+    }
+
+    @Test
     func `without a deadline the work runs in the caller's own task`() async throws {
         let value = try await Clock.Test().within(.never) { () async throws(Cut) in 3 }
         #expect(value == 3)

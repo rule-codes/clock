@@ -10,23 +10,49 @@
             guard let instant = deadline.instant else {
                 do throws(Failure) { return try await work() } catch { throw .failed(error) }
             }
+            return try await race(instant, isolation: isolation, work)
+        }
+
+        public func within<Value: ~Copyable, Failure: Swift.Error>(
+            deadline: @escaping @Sendable () async -> Clock.Deadline<Instant>,
+            isolation: isolated (any Actor)? = #isolation,
+            work: nonisolated(nonsending) () async throws(Failure) -> Value
+        ) async throws(Clock.Interruption<Failure>) -> Value {
+            try await race(nil, or: deadline, isolation: isolation, work)
+        }
+
+        private func race<Value: ~Copyable, Failure: Swift.Error>(
+            _ instant: Instant?,
+            or later: (@Sendable () async -> Clock.Deadline<Instant>)? = nil,
+            isolation: isolated (any Actor)?,
+            _ work: nonisolated(nonsending) () async throws(Failure) -> Value
+        ) async throws(Clock.Interruption<Failure>) -> Value {
             // SAFETY: only the child that runs the work writes it, and it is read after the group has waited for that child.
             nonisolated(unsafe) var outcome: Result<Value, Failure>?
-            var expired = deadline.hasExpired(at: now)
+            var expired = instant.map { $0 <= now } ?? false
             await withoutActuallyEscaping(work) { work in
                 // SAFETY: the work runs on the caller's actor while the caller waits for it, so the two never use a captured value at once.
                 nonisolated(unsafe) let lent = Clock.Lent(work: work)
-                await withTaskGroup(of: Bool.self) { group in
+                await withTaskGroup(of: Bool?.self) { group in
                     if expired {
                         group.cancelAll()
                     } else {
-                        group.addTask { await reaches(instant, isolation: isolation) }
+                        group.addTask {
+                            var instant = instant
+                            if let later { instant = await later().instant }
+                            guard let instant else { return nil }
+                            return await reaches(instant, isolation: isolation) ? true : nil
+                        }
                     }
                     group.addTask {
                         unsafe outcome = await lent.run(isolation: isolation)
                         return false
                     }
-                    if await group.next() == true { expired = true }
+                    while let ended = await group.next() {
+                        guard let ended else { continue }
+                        if ended { expired = true }
+                        break
+                    }
                     group.cancelAll()
                     await group.waitForAll()
                 }
