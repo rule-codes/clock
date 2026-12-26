@@ -5,7 +5,7 @@
         public import Throttle
 
         extension Clock {
-            @frozen public struct Retry: Hashable, Sendable {
+            @frozen public struct Retry: Hashable {
                 public let limit: Cardinal
 
                 public let backoff: Throttle.Backoff

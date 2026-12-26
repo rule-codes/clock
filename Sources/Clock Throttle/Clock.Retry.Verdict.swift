@@ -1,7 +1,7 @@
 #if Throttle
     #if !hasFeature(Embedded)
         extension Clock.Retry {
-            @frozen public enum Verdict: Hashable, Sendable {
+            @frozen public enum Verdict: Hashable {
                 case done
 
                 case again
