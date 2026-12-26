@@ -3,7 +3,7 @@ internal import Time
 
 extension Clock {
 
-    @frozen public enum Continuous {}
+    public enum Continuous {}
 }
 
 extension Clock.Continuous {

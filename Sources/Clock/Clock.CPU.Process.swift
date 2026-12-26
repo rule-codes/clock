@@ -1,6 +1,6 @@
 extension Clock.CPU {
 
-    @frozen public enum Process {}
+    public enum Process {}
 }
 
 extension Clock.CPU.Process {

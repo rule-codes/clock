@@ -3,7 +3,7 @@ internal import Time
 
 extension Clock {
 
-    @frozen public enum Suspending {}
+    public enum Suspending {}
 }
 
 extension Clock.Suspending {

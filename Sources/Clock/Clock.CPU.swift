@@ -1,4 +1,4 @@
 extension Clock {
 
-    @frozen public enum CPU {}
+    public enum CPU {}
 }

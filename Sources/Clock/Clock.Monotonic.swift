@@ -1,6 +1,6 @@
 extension Clock {
 
-    @frozen public enum Monotonic {}
+    public enum Monotonic {}
 }
 
 extension Clock.Monotonic {

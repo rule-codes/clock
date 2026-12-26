@@ -1,6 +1,6 @@
 extension Clock.CPU {
 
-    @frozen public enum Thread {}
+    public enum Thread {}
 }
 
 extension Clock.CPU.Thread {
