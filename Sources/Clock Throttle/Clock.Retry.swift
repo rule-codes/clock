@@ -64,7 +64,7 @@
                         case .failure(let failure): throw .failed(failure)
                         }
                     }
-                    strikes += .one
+                    strikes = strikes.add.saturating(.one)
                     var delay = stated ?? backoff.delay(after: strikes)
                     if stated == nil, share > 0 {
                         let cut = (delay * Double.random(in: 0...share, using: &generator)).attoseconds
