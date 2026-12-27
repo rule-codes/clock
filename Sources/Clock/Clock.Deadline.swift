@@ -58,7 +58,11 @@ extension Clock.Deadline {
         _ duration: Swift::Duration,
         from instant: Instant
     ) -> Self where Instant == Clock.Instant<Domain> {
-        .at(Instant(offset: instant.offset + duration))
+        let sum = instant.offset.attoseconds.addingReportingOverflow(duration.attoseconds)
+        guard !sum.overflow else {
+            return duration > .zero ? .never : .at(Instant(offset: Swift::Duration(attoseconds: .min)))
+        }
+        return .at(Instant(offset: Swift::Duration(attoseconds: sum.partialValue)))
     }
 
     @inlinable public func remaining<Domain: ~Copyable & ~Escapable>(
@@ -66,9 +70,11 @@ extension Clock.Deadline {
     ) -> Swift::Duration? where Instant == Clock.Instant<Domain> {
         switch self {
         case .at(let deadline):
-            instant.offset < deadline.offset ? deadline.offset - instant.offset : .zero
+            guard instant.offset < deadline.offset else { return .zero }
+            let left = deadline.offset.attoseconds.subtractingReportingOverflow(instant.offset.attoseconds)
+            return left.overflow ? nil : Swift::Duration(attoseconds: left.partialValue)
 
-        case .never: nil
+        case .never: return nil
         }
     }
 }

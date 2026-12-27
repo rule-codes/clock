@@ -24,16 +24,15 @@ extension Clock.Wall {
         public func sleep(
             until instant: Time.Instant,
             on clock: some Clock.`Protocol`<Swift.Duration>,
-            checking interval: Swift.Duration = .seconds(1)
+            checking interval: Interval = .second
         ) async throws(CancellationError)
     {
-        precondition(interval > .zero)
         while true {
             if Task.isCancelled { throw CancellationError() }
             let current = now
             if current >= instant { return }
             do {
-                try await clock.sleep(for: min(current.duration(to: instant), interval), tolerance: nil)
+                try await clock.sleep(for: min(current.duration(to: instant), interval.duration), tolerance: nil)
             } catch {
                 throw CancellationError()
             }

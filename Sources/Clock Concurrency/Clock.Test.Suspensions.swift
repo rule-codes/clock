@@ -40,22 +40,19 @@ extension Clock.Test.Suspensions {
             operation: {
                 await withCheckedContinuation {
                     (continuation: CheckedContinuation<Clock.Test.Acknowledgement?, Never>) in
+                    let entry = Entry(isolation: isolation, continuation: continuation)
                     let resumeImmediately = timeline.withLock { timeline -> Bool in
                         guard !Task.isCancelled, !due(timeline.now) else { return true }
-                        timeline.insert(
-                            Entry(isolation: isolation, continuation: continuation),
-                            at: deadline,
-                            place: place
-                        )
+                        timeline.insert(entry, at: deadline, place: place)
                         return false
                     }
                     if resumeImmediately {
-                        continuation.resume(returning: nil)
+                        entry.resume(nil)
                     }
                 }
             },
             onCancel: {
-                timeline.withLock { $0.remove(place) }?.continuation.resume(returning: nil)
+                timeline.withLock { $0.remove(place) }?.resume(nil)
             }
         )
         defer { acknowledgement?.continuation.resume() }
@@ -77,7 +74,7 @@ extension Clock.Test.Suspensions {
 
     private func wake(_ entry: Entry, on isolation: isolated (any Actor)?) async {
         await withCheckedContinuation { (advancement: CheckedContinuation<Void, Never>) in
-            entry.continuation.resume(returning: Clock.Test.Acknowledgement(continuation: advancement))
+            entry.resume(Clock.Test.Acknowledgement(continuation: advancement))
         }
     }
 }

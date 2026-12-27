@@ -137,6 +137,17 @@ struct `Clock.Wall Tests` {
     }
 
     @Test
+    func `a sleep that begins cancelled throws, though its instant has passed`() async {
+        let system = System()
+        let wall = system.wall
+        let task = Task { @MainActor in
+            unsafe withUnsafeCurrentTask { unsafe $0?.cancel() }
+            try await wall.sleep(until: system.now, on: Clock.Test())
+        }
+        await #expect(throws: CancellationError.self) { try await task.value }
+    }
+
+    @Test
     func `a short sleep on the system's clock ends after its instant`() async throws {
         let start = ContinuousClock.now
         let wall = Clock.Wall(read: {
@@ -144,7 +155,7 @@ struct `Clock.Wall Tests` {
         })
         let instant = Time.Instant(secondsSinceUnixEpoch: 0).advanced(by: .milliseconds(30))
 
-        try await wall.sleep(until: instant, on: ContinuousClock(), checking: .milliseconds(10))
+        try await wall.sleep(until: instant, on: ContinuousClock(), checking: try #require(Clock.Wall.Interval(.milliseconds(10))))
 
         #expect(wall.now >= instant)
     }

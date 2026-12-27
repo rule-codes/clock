@@ -106,5 +106,56 @@
             #expect(await plain.penalise("user") == nil)
             #expect(await plain.attempt(for: "user").admitted)
         }
+
+        @Test
+        func `a wait sleeps on the limiter's clock until the retry instant`() async throws {
+            let clock = Clock.Immediate()
+            let limiter = Clock.Limiter<Int, Clock.Immediate>([try Throttle(1, per: .seconds(1))], clock: clock)
+            let start = clock.now
+            try await limiter.admission(for: 1)
+            try await limiter.admission(for: 1)
+            #expect(clock.now == start.advanced(by: .seconds(1)))
+        }
+
+        @Test
+        func `a wait whose sleep is broken off fails as cancelled`() async throws {
+            let limiter = Clock.Limiter<Int, Waking>([try Throttle(1, per: .seconds(1))], clock: Waking())
+            try await limiter.admission(for: 1)
+            await #expect(throws: Clock.Limiter<Int, Waking>.Error.cancelled) { try await limiter.admission(for: 1) }
+        }
+
+        @Test
+        func `an instant that the clock cannot name stops a decision, a hold and a strike`() async {
+            await #expect(processExitsWith: .success) {
+                let backoff = try Throttle.Backoff(first: .milliseconds(999), ceiling: .milliseconds(999))
+                let limiter = Clock.Limiter<Int, Clock.Immediate>([try Throttle(1000, per: .seconds(1), burst: 1)], backoff: backoff, clock: .ending)
+                _ = await limiter.attempt(for: 1)
+                await limiter.hold(1, for: .milliseconds(999))
+                _ = await limiter.penalise(1)
+            }
+            await #expect(processExitsWith: .failure) {
+                let limiter = Clock.Limiter<Int, Clock.Immediate>([try Throttle(1, per: .seconds(1))], clock: .ending)
+                _ = await limiter.attempt(for: 1)
+            }
+            await #expect(processExitsWith: .failure) {
+                let limiter = Clock.Limiter<Int, Clock.Immediate>([], clock: .ending)
+                await limiter.hold(1, for: .seconds(1))
+            }
+            await #expect(processExitsWith: .failure) {
+                let backoff = try Throttle.Backoff(first: .seconds(1), ceiling: .seconds(1))
+                let limiter = Clock.Limiter<Int, Clock.Immediate>([], backoff: backoff, clock: .ending)
+                _ = await limiter.penalise(1)
+            }
+        }
+
+        @Test
+        func `a wait past the clock's last instant stops`() async {
+            await #expect(processExitsWith: .failure) {
+                let clock = Clock.`Any`(Clock.Immediate.ending)
+                let limiter = Clock.Limiter<Int, Clock.`Any`<Duration>>([try Throttle(1, per: .seconds(1))], clock: clock)
+                _ = await limiter.attempt(for: 1)
+                try await limiter.admission(for: 1)
+            }
+        }
     }
 #endif

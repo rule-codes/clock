@@ -19,7 +19,7 @@ extension Clock.Test.Timeline {
 
     @inlinable
     public var next: Instant? {
-        earliest.map { entries[$0].deadline }
+        earliest?.deadline
     }
 
     @inlinable
@@ -45,32 +45,32 @@ extension Clock.Test.Timeline {
     @inlinable
     @discardableResult
     public mutating func remove(_ place: Place) -> Element? {
-        guard let index = entries.firstIndex(where: { $0.place == place }) else { return nil }
-        return entries.remove(at: index).element
+        entries.firstIndex { $0.place == place }.map { take(at: $0) }
     }
 
     @inlinable
     public mutating func advance(to target: Instant) -> Element? {
-        guard let index = earliest, entries[index].deadline <= target else {
+        guard let (index, deadline, _) = earliest, deadline <= target else {
             _now = max(_now, target)
             return nil
         }
-        let entry = entries.remove(at: index)
-        _now = max(_now, entry.deadline)
-        return entry.element
+        _now = max(_now, deadline)
+        return take(at: index)
+    }
+
+    @inlinable
+    internal mutating func take(at index: Int) -> Element {
+        entries.remove(at: index).element
     }
 
     @usableFromInline
-    internal var earliest: Int? {
+    internal var earliest: (index: Int, deadline: Instant, place: Place)? {
         @inlinable get {
-            var found: Int?
+            var found: (index: Int, deadline: Instant, place: Place)?
             for index in entries.indices {
-                guard let best = found else {
-                    found = index
-                    continue
-                }
-                let (deadline, leading) = (entries[index].deadline, entries[best].deadline)
-                if deadline < leading || (deadline == leading && entries[index].place < entries[best].place) { found = index }
+                let (deadline, place) = (entries[index].deadline, entries[index].place)
+                if let best = found, (best.deadline, best.place) < (deadline, place) { continue }
+                found = (index, deadline, place)
             }
             return found
         }

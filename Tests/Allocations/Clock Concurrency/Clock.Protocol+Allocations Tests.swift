@@ -16,6 +16,15 @@
             }
         }
 
+        // CEILING: The deadline is asked for in the same child task that sleeps until it, beside the one that runs the work.
+        @Test
+        func `Clock.Protocol.within(deadline:isolation:work:) with no deadline`() {
+            let clock = Clock.Immediate()
+            Self.record("Clock.Protocol.within(deadline:isolation:work:)", expected: 15) {
+                do { Benchmark.consume(try await clock.within(deadline: { .never }, work: { 1 })) } catch {}
+            }
+        }
+
         // CEILING: The limit becomes a deadline and runs the same two child tasks as the deadline scope.
         @Test
         func `Clock.Protocol.within(_:isolation:_:) within a limit`() {

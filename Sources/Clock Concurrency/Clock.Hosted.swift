@@ -22,7 +22,9 @@ extension Clock.Hosted {
     public typealias Instant = Tagged<Clock.Hosted, Time.Instant>
 
     public var now: Instant {
-        Instant(Time.Instant(secondsSinceUnixEpoch: 0)).advanced(by: elapsed())
+        let elapsed = elapsed().attoseconds
+        let whole = Swift.Duration(attoseconds: elapsed &- elapsed % 1_000_000_000)
+        return Instant(Time.Instant(secondsSinceUnixEpoch: 0)).advanced(by: whole)
     }
 
     nonisolated(nonsending)
@@ -35,7 +37,8 @@ extension Clock.Hosted {
         let delay = now.duration(to: deadline)
         if delay > .zero {
             await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-                schedule(delay) { continuation.resume() }
+                let wake = Wake(continuation)
+                schedule(delay) { wake.fire() }
             }
         }
         if Task.isCancelled { throw CancellationError() }

@@ -84,6 +84,17 @@ extension `Clock.Test Tests` {
             }
         }
 
+        @Test
+        func `an advance to an instant that has passed leaves now where it is`() async {
+            let test = Clock.Test()
+            await test.advance(by: .seconds(5))
+            let now = test.now
+            await test.advance(by: .seconds(-1))
+            #expect(test.now == now)
+            await test.advance(to: now.advanced(by: .seconds(-5)))
+            #expect(test.now == now)
+        }
+
         @MainActor
         @Test
         func `a sleep until now returns at once`() async throws {

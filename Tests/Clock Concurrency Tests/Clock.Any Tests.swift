@@ -27,6 +27,39 @@ struct `Clock.Any Tests` {
         }
         #expect(refusal?.deadline == clock.now.advanced(by: .seconds(3)))
     }
+
+    @Test
+    func `an instant that the duration cannot hold stops`() async {
+        await #expect(processExitsWith: .success) {
+            let start = Clock.`Any`(Clock.Immediate()).now
+            _ = start.advanced(by: Swift.Duration(attoseconds: .max)).duration(to: start)
+        }
+        await #expect(processExitsWith: .failure) {
+            let start = Clock.`Any`(Clock.Immediate()).now
+            _ = start.advanced(by: Swift.Duration(attoseconds: .max)).advanced(by: Swift.Duration(attoseconds: 1))
+        }
+        await #expect(processExitsWith: .failure) {
+            let start = Clock.`Any`(Clock.Immediate()).now
+            _ = start.advanced(by: Swift.Duration(attoseconds: .min)).duration(to: start)
+        }
+    }
+
+    @Test
+    func `a sleep until an instant that the wrapped clock cannot name stops`() async {
+        await #expect(processExitsWith: .success) {
+            let (first, second) = (Clock.`Any`(Clock.Immediate.ending), Clock.`Any`(Ending()))
+            try await first.sleep(until: first.now.advanced(by: .milliseconds(999)))
+            try await second.sleep(until: second.now.advanced(by: .milliseconds(999)))
+        }
+        await #expect(processExitsWith: .failure) {
+            let clock = Clock.`Any`(Clock.Immediate.ending)
+            try await clock.sleep(until: clock.now.advanced(by: .seconds(1)))
+        }
+        await #expect(processExitsWith: .failure) {
+            let clock = Clock.`Any`(Ending())
+            try await clock.sleep(until: clock.now.advanced(by: .seconds(1)))
+        }
+    }
 }
 
 private struct Refusing: _Concurrency.Clock {

@@ -216,6 +216,44 @@
             #expect(try await task.value == 2)
         }
 
+        struct Highest: RandomNumberGenerator {
+            func next() -> UInt64 { .max }
+        }
+
+        @Test
+        func `jitter that takes a whole delay off leaves nothing to wait for, when the share rounds up too`() async throws {
+            let power = Int128(1) << 121
+            let rounded = Duration(attoseconds: power - power % 1_000_000_000) - .nanoseconds(1)
+            #expect(Double(rounded.attoseconds) > Double(sign: .plus, exponent: 121, significand: 1).nextDown)
+            for first in [Duration.seconds(1), rounded] {
+                let clock = Clock.Test()
+                let work = Work(successAt: 2)
+                var highest = Highest()
+                let retry = Clock.Retry(limit: 1, backoff: try Throttle.Backoff(first: first, ceiling: first))
+                let value = try await retry.run(
+                    on: clock,
+                    jitter: 1,
+                    using: &highest,
+                    { () throws(Failure) in try work.run() },
+                    again: Self.unlessAccepted
+                )
+                #expect(value == 2)
+                #expect(clock.now == Clock.Test().now)
+            }
+        }
+
+        @Test
+        func `a delay past the clock's last instant stops`() async {
+            await #expect(processExitsWith: .success) {
+                let retry = Clock.Retry(limit: 1, backoff: try Throttle.Backoff(first: .milliseconds(999), ceiling: .seconds(1)))
+                _ = try await retry.run(on: Clock.Immediate.ending, { () throws(Failure) in 1 }, again: { _ in .again })
+            }
+            await #expect(processExitsWith: .failure) {
+                let retry = Clock.Retry(limit: 1, backoff: try Throttle.Backoff(first: .seconds(1), ceiling: .seconds(1)))
+                _ = try await retry.run(on: Clock.Immediate.ending, { () throws(Failure) in 1 }, again: { _ in .again })
+            }
+        }
+
         @Test
         func `jitter leaves a stated delay as stated`() async throws {
             let clock = Clock.Test()

@@ -50,12 +50,9 @@
         }
 
         static func nanoseconds(_ duration: Swift::Duration) throws(Error) -> UInt64 {
-            let (seconds, attoseconds) = duration.components
-            guard seconds >= 0, attoseconds >= 0 else { throw .backwards }
-            let (whole, wide) = UInt64(seconds).multipliedReportingOverflow(by: 1_000_000_000)
-            let (sum, long) = whole.addingReportingOverflow(UInt64(attoseconds / 1_000_000_000))
-            guard !wide, !long else { throw .beyond }
-            return sum
+            guard duration.attoseconds >= 0 else { throw .backwards }
+            guard let nanoseconds = UInt64(exactly: duration.attoseconds / 1_000_000_000) else { throw .beyond }
+            return nanoseconds
         }
     }
 

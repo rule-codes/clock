@@ -49,7 +49,12 @@
                     var stated: Swift.Duration?
                     var accepted = strikes >= limit
                     if !accepted {
-                        switch again({ () throws(Failure) -> Value in try outcome.get() }) {
+                        switch again({ () throws(Failure) -> Value in
+                            switch outcome {
+                            case .success(let value): return value
+                            case .failure(let failure): throw failure
+                            }
+                        }) {
                         case .done: accepted = true
                         case .again: break
 
@@ -67,8 +72,7 @@
                     strikes = strikes.add.saturating(.one)
                     var delay = stated ?? backoff.delay(after: strikes)
                     if stated == nil, share > 0 {
-                        let cut = (delay * Double.random(in: 0...share, using: &generator)).attoseconds
-                        delay -= Swift.Duration(attoseconds: cut - cut % 1_000_000_000)
+                        delay = Self.shortened(delay, by: share, using: &generator)
                     }
                     do {
                         try await clock.sleep(for: delay)
@@ -76,6 +80,13 @@
                         throw .cancelled
                     }
                 }
+            }
+
+            @inlinable
+            static func shortened(_ delay: Swift.Duration, by share: Double, using generator: inout some RandomNumberGenerator) -> Swift.Duration {
+                let whole = delay.attoseconds
+                let cut = Swift.min((delay * Double.random(in: 0...share, using: &generator)).attoseconds, whole)
+                return Swift.Duration(attoseconds: whole &- (cut &- cut % 1_000_000_000))
             }
         }
     #endif

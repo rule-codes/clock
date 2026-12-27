@@ -46,10 +46,11 @@
                     Clock.Wall(read: {
                         var spec = timespec()
                         unsafe _ = clock_gettime(CLOCK_REALTIME, &spec)
+                        let nanoseconds = UInt32(truncatingIfNeeded: spec.tv_nsec) % 1_000_000_000
                         return Time.Instant(
                             _unchecked: (),
                             secondsSinceUnixEpoch: Int64(spec.tv_sec),
-                            nanosecondFraction: Int32(spec.tv_nsec)
+                            nanosecondFraction: Int32(nanoseconds)
                         )
                     })
                 }

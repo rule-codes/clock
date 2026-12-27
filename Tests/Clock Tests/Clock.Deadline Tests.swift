@@ -12,6 +12,7 @@ private final class OpaquePayload { var value = 0 }
     let first = Clock.Deadline(1)
     let last = Clock.Deadline(2)
     #expect([.never, last, first].sorted() == [first, last, .never])
+    #expect(!(Clock.Deadline<Int>.never < last) && !(Clock.Deadline<Int>.never < .never))
     #expect(!last.hasExpired(at: 1))
     #expect(last.hasExpired(at: 2))
     #expect(!Clock.Deadline<Int>.never.hasExpired(at: .max))
@@ -73,4 +74,12 @@ func `deadline operations reuse any instant and its associated duration`() {
     let earliest = TickInstant(tick: .min)
     let latest = TickInstant(tick: .max)
     #expect(Clock.Deadline(earliest).remaining(at: latest) == .zero)
+}
+
+@Test(.timeLimit(.minutes(1))) func `The time left stops where the instant's own duration cannot hold it`() async {
+    let latest = Clock.Deadline(TickInstant(tick: .max))
+    #expect(latest.remaining(at: TickInstant(tick: 0)) == TickDuration(count: .max))
+    await #expect(processExitsWith: .failure) {
+        _ = Clock.Deadline(TickInstant(tick: .max)).remaining(at: TickInstant(tick: -1))
+    }
 }

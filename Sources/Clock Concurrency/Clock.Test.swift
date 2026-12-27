@@ -32,12 +32,10 @@ extension Clock.Test {
     }
 
     public func advance(by duration: Duration = .zero) async {
-        precondition(duration >= .zero)
         await advance(to: now.advanced(by: duration))
     }
 
     public func advance(to deadline: Instant) async {
-        precondition(deadline >= suspensions.now)
         await suspensions.advance(to: deadline)
     }
 

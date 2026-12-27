@@ -29,6 +29,23 @@ struct `Clock.Protocol Tests` {
     }
 
     @Test
+    func `a sleep past the clock's last instant stops`() async {
+        await #expect(processExitsWith: .success) {
+            try await Clock.Immediate.ending.sleep(for: .milliseconds(999))
+        }
+        await #expect(processExitsWith: .failure) {
+            try await Clock.Immediate.ending.sleep(for: .seconds(1))
+        }
+    }
+
+    @Test
+    func `an interval past the clock's last instant stops`() async {
+        await #expect(processExitsWith: .failure) {
+            await Clock.Immediate.ending.run(every: .seconds(1)) { false }
+        }
+    }
+
+    @Test
     func `a cancelled task makes no pass`() async {
         let clock = Clock.Test()
         let passes = Passes()

@@ -84,6 +84,30 @@ struct `Clock.Protocol.within Tests` {
     }
 
     @Test
+    func `a sleep that the clock breaks off is no expiry, whichever ends first`() async {
+        for hops in 0..<100 {
+            await #expect(throws: Clock.Interruption.failed(Cut.cut)) {
+                try await Breaking().within(.seconds(5)) { () async throws(Cut) in
+                    for _ in 0..<hops { await #expect(throws: Breaking.Broken.self) { try await Breaking().sleep(for: .seconds(5)) } }
+                    throw .cut
+                }
+            }
+        }
+    }
+
+    @Test
+    @concurrent
+    func `work that never suspends is cancelled at the deadline too`() async {
+        let clock = Clock.Test()
+        await #expect(throws: Clock.Interruption.expired(Cut.cut)) {
+            try await clock.within(.seconds(5)) { () async throws(Cut) in
+                while !Task.isCancelled { await clock.advance(by: .seconds(1)) }
+                throw .cut
+            }
+        }
+    }
+
+    @Test
     func `a limit that starts later runs from its start, not from the call`() async throws {
         let clock = Clock.Test()
         let begun = clock.now
@@ -138,6 +162,43 @@ struct `Clock.Protocol.within Tests` {
     func `without a deadline the work runs in the caller's own task`() async throws {
         let value = try await Clock.Test().within(.never) { () async throws(Cut) in 3 }
         #expect(value == 3)
+    }
+
+    @Test
+    func `a deadline that the clock cannot name stops, stated at once or later`() async {
+        await #expect(processExitsWith: .success) {
+            let clock = Clock.`Any`(Clock.Immediate.ending)
+            let deadline = clock.now.advanced(by: .milliseconds(999))
+            await #expect(throws: Clock.Interruption<Cut>.self) { try await clock.within(.at(deadline), `Clock.Protocol.within Tests`.long) }
+        }
+        await #expect(processExitsWith: .failure) {
+            let clock = Clock.`Any`(Clock.Immediate.ending)
+            let deadline = clock.now.advanced(by: .seconds(1))
+            try await clock.within(.at(deadline), `Clock.Protocol.within Tests`.long)
+        }
+        await #expect(processExitsWith: .failure) {
+            let clock = Clock.`Any`(Clock.Immediate.ending)
+            let deadline = clock.now.advanced(by: .seconds(1))
+            try await clock.within(deadline: { .at(deadline) }, work: `Clock.Protocol.within Tests`.long)
+        }
+    }
+
+    @Test
+    func `a limit past the clock's last instant stops`() async {
+        await #expect(processExitsWith: .failure) {
+            try await Clock.Immediate.ending.within(.seconds(1), `Clock.Protocol.within Tests`.long)
+        }
+    }
+
+    static func long() async throws(Cut) {
+        do { try await Clock.Test().sleep(for: .seconds(1)) } catch { throw .cut }
+    }
+
+    @Test
+    func `without a deadline a failure is the work's own`() async throws {
+        await #expect(throws: Clock.Interruption.failed(Cut.cut)) {
+            try await Clock.Test().within(.never) { () async throws(Cut) in throw .cut }
+        }
     }
 
     @Test

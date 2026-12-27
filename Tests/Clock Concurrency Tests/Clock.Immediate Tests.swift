@@ -18,6 +18,18 @@ extension `Clock.Immediate Tests` {
         }
 
         @Test
+        func `a cancelled sleep throws and leaves now where it is`() async {
+            let clock = Clock.Immediate()
+            let start = clock.now
+            let task = Task {
+                unsafe withUnsafeCurrentTask { unsafe $0?.cancel() }
+                try await clock.sleep(for: .seconds(5))
+            }
+            await #expect(throws: CancellationError.self) { try await task.value }
+            #expect(clock.now == start)
+        }
+
+        @Test
         func `a fresh clock reports the instant it was created with`() {
             let start = Clock.Immediate.Instant(Time.Instant(secondsSinceUnixEpoch: 0)).advanced(
                 by: .nanoseconds(0)

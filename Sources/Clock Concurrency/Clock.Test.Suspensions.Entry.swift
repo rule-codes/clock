@@ -6,3 +6,9 @@ extension Clock.Test.Suspensions {
         let continuation: CheckedContinuation<Clock.Test.Acknowledgement?, Never>
     }
 }
+
+extension Clock.Test.Suspensions.Entry {
+    func resume(_ acknowledgement: Clock.Test.Acknowledgement?) {
+        continuation.resume(returning: acknowledgement)
+    }
+}

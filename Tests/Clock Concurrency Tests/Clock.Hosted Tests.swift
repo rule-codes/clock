@@ -44,6 +44,41 @@ extension `Clock.Hosted Tests` {
         }
 
         @Test
+        func `now counts whole nanoseconds of a host that measures finer ones`() {
+            let host = Host()
+            let clock = host.clock
+            let start = clock.now
+
+            host.elapsed.withLock { $0 = .nanoseconds(7) + Swift.Duration(attoseconds: 999_999_999) }
+
+            #expect(start.duration(to: clock.now) == .nanoseconds(7))
+        }
+
+        @Test
+        func `a host that has run past the last instant stops the clock`() async {
+            await #expect(processExitsWith: .success) {
+                _ = Clock.Hosted(elapsed: { .seconds(Int64.max) + .milliseconds(999) }, schedule: { _, _ in }).now
+            }
+            await #expect(processExitsWith: .failure) {
+                _ = Clock.Hosted(elapsed: { .seconds(Int64.max) + .seconds(1) }, schedule: { _, _ in }).now
+            }
+        }
+
+        @Test
+        func `a timer that fires again wakes nothing more`() async throws {
+            let host = Host()
+            let clock = host.clock
+
+            let task = Task { try await clock.sleep(for: .seconds(5)) }
+            for await _ in host.scheduled { break }
+            let timer = try #require(host.timers.withLock { $0 }.first)
+            timer.fire()
+            timer.fire()
+
+            try await task.value
+        }
+
+        @Test
         func `a sleep asks the host for a timer of the remaining time and wakes when it fires`() async throws {
             let host = Host()
             let clock = host.clock
@@ -76,6 +111,18 @@ extension `Clock.Hosted Tests` {
             host.elapsed.withLock { $0 = .seconds(1) }
             try await clock.sleep(until: deadline)
 
+            #expect(host.timers.withLock { $0.isEmpty })
+        }
+
+        @Test
+        func `a sleep that begins cancelled asks the host for nothing`() async {
+            let host = Host()
+            let clock = host.clock
+            let task = Task {
+                unsafe withUnsafeCurrentTask { unsafe $0?.cancel() }
+                try await clock.sleep(for: .seconds(5))
+            }
+            await #expect(throws: CancellationError.self) { try await task.value }
             #expect(host.timers.withLock { $0.isEmpty })
         }
 
