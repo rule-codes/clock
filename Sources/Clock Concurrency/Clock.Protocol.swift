@@ -36,9 +36,19 @@ extension Clock.`Protocol` {
         every interval: Duration,
         _ pass: nonisolated(nonsending) () async -> Bool
     ) async {
+        await repeating(pass) {
+            do { try await sleep(for: interval) } catch { return false }
+            return true
+        }
+    }
+
+    func repeating(
+        _ pass: nonisolated(nonsending) () async -> Bool,
+        pause: nonisolated(nonsending) () async -> Bool
+    ) async {
         while !Task.isCancelled {
             guard await !pass() else { continue }
-            do { try await sleep(for: interval) } catch { return }
+            guard await pause() else { return }
         }
     }
 }
