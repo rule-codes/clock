@@ -102,6 +102,9 @@
             #expect(await limiter.attempt(for: "user").admitted)
             await limiter.forgive("user")
             #expect(await limiter.penalise("user") == start.advanced(by: .seconds(4)))
+            let plain = Clock.Limiter<String, Clock.Test>([try Throttle(10, per: .seconds(1))], clock: clock)
+            #expect(await plain.penalise("user") == nil)
+            #expect(await plain.attempt(for: "user").admitted)
         }
     }
 #endif

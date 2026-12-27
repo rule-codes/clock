@@ -56,7 +56,7 @@
 
             @inlinable
             @discardableResult
-            public func penalise(_ key: Key) -> Timer.Instant {
+            public func penalise(_ key: Key) -> Timer.Instant? {
                 table.penalise(key, at: clock.now)
             }
 
