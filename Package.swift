@@ -104,6 +104,7 @@ let package = Package(
             name: "Clock Concurrency",
             dependencies: [
                 .target(name: "Clock"),
+                .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Lock", package: "lock"),
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),

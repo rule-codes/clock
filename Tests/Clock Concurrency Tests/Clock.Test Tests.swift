@@ -84,6 +84,72 @@ extension `Clock.Test Tests` {
             }
         }
 
+        @MainActor
+        @Test
+        func `a wait for two sleepers returns once both sleep, and not before`() async throws {
+            let test = Clock.Test()
+            let ticks = Ticks()
+            let watching = Task.immediate { @MainActor in
+                try await test.asleep(2)
+                ticks.count += 1
+            }
+            let first = Task.immediate { @MainActor in try await test.sleep(for: .seconds(1)) }
+            await Task { @MainActor in }.value
+            #expect(ticks.count == 0)
+
+            let second = Task.immediate { @MainActor in try await test.sleep(for: .seconds(2)) }
+            try await watching.value
+            #expect(ticks.count == 1)
+
+            await test.run()
+            try await first.value
+            try await second.value
+        }
+
+        @MainActor
+        @Test
+        func `a wait for sleepers until an instant counts only the sleeps to that instant`() async throws {
+            let test = Clock.Test()
+            let ticks = Ticks()
+            let deadline = test.now.advanced(by: .seconds(2))
+            let watching = Task.immediate { @MainActor in
+                try await test.asleep(2, until: deadline)
+                ticks.count += 1
+            }
+            let earlier = Task.immediate { @MainActor in try await test.sleep(until: test.now.advanced(by: .seconds(1))) }
+            let first = Task.immediate { @MainActor in try await test.sleep(until: deadline) }
+            await Task { @MainActor in }.value
+            #expect(ticks.count == 0)
+
+            let second = Task.immediate { @MainActor in try await Clock.`Any`(test).sleep(for: .seconds(2)) }
+            try await watching.value
+            #expect(ticks.count == 1)
+
+            await test.run()
+            for sleeper in [earlier, first, second] { try await sleeper.value }
+        }
+
+        @MainActor
+        @Test
+        func `a wait for sleepers that already sleep returns at once, and a woken sleeper no longer counts`() async throws {
+            let test = Clock.Test()
+            let ticks = Ticks()
+            let sleeper = Task.immediate { @MainActor in try await test.sleep(for: .seconds(1)) }
+            try await test.asleep()
+            try await test.asleep(0)
+            await test.run()
+            try await sleeper.value
+
+            let watching = Task.immediate { @MainActor in
+                try await test.asleep()
+                ticks.count += 1
+            }
+            await Task { @MainActor in }.value
+            #expect(ticks.count == 0)
+            watching.cancel()
+            await #expect(throws: CancellationError.self) { try await watching.value }
+        }
+
         @Test
         func `an advance to an instant that has passed leaves now where it is`() async {
             let test = Clock.Test()

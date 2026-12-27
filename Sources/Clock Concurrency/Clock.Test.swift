@@ -1,3 +1,4 @@
+public import Cardinal
 public import Tagged
 public import Time
 import _Concurrency
@@ -29,6 +30,12 @@ extension Clock.Test {
         ) async throws
     {
         try await suspensions.wait(until: deadline) { now in deadline <= now }
+    }
+
+    nonisolated(nonsending)
+        public func asleep(_ count: Cardinal = .one, until deadline: Instant? = nil) async throws(CancellationError)
+    {
+        try await suspensions.asleep(count, until: deadline)
     }
 
     public func advance(by duration: Duration = .zero) async {
