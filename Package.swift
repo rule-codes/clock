@@ -33,6 +33,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/time", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/rate", branch: "main"),
+        .package(url: "https://github.com/rule-codes/random", branch: "main"),
         .package(url: "https://github.com/rule-codes/throttle", branch: "main"),
         .package(url: "https://github.com/rule-codes/lock", branch: "main"),
     ],
@@ -53,6 +54,7 @@ let package = Package(
                 .target(name: "Clock Throttle"),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Throttle"])),
                 .product(name: "Throttle", package: "throttle", condition: .when(traits: ["Throttle"])),
+                .product(name: "Random", package: "random", condition: .when(traits: ["Throttle"])),
             ],
             path: "Tests/Clock Throttle Tests"
         ),

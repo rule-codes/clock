@@ -1,5 +1,6 @@
 #if Throttle
     import Clock_Throttle
+    import Random
     import Throttle
     import Testing
 
@@ -40,7 +41,7 @@
                 await withTaskGroup(of: Void.self) { group in
                     for task in Array(0..<tasks) {
                         group.addTask {
-                            var dice = Dice(seed: UInt64(task))
+                            var dice = Random.Splitmix64(dice: UInt64(task))
                             for _ in 0..<share { _ = await limiter.attempt(for: UInt64.random(in: 0..<UInt64(Self.keys), using: &dice)) }
                         }
                     }

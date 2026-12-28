@@ -2,6 +2,7 @@
     import Cardinal
     import Clock_Concurrency
     import Clock_Throttle
+    import Random
     import Synchronization
     import Testing
     import Throttle
@@ -192,7 +193,7 @@
 
         @Test
         func `jitter takes the share a given generator draws off a delay of the backoff`() async throws {
-            var twin = Dice(seed: 7)
+            var twin = Random.Splitmix64(dice: 7)
             let cut = (Duration.seconds(1) * Double.random(in: 0...0.5, using: &twin)).attoseconds
             let delay = Duration.seconds(1) - Duration(attoseconds: cut - cut % 1_000_000_000)
             #expect(delay < .seconds(1) && delay >= .milliseconds(500))
@@ -200,7 +201,7 @@
             let work = Work(successAt: 2)
             let retry = try Self.retry()
             let task = Task.immediate { @MainActor in
-                var dice = Dice(seed: 7)
+                var dice = Random.Splitmix64(dice: 7)
                 return try await retry.run(
                     on: clock,
                     jitter: 0.5,
@@ -260,7 +261,7 @@
             let work = Work(successAt: 2)
             let retry = try Self.retry()
             let task = Task.immediate { @MainActor in
-                var dice = Dice(seed: 7)
+                var dice = Random.Splitmix64(dice: 7)
                 return try await retry.run(
                     on: clock,
                     jitter: 1,
