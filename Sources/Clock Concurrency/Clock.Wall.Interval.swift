@@ -1,5 +1,5 @@
 extension Clock.Wall {
-    @frozen public struct Interval: Hashable, Sendable {
+    @frozen public struct Interval: Hashable {
         public let duration: Swift.Duration
 
         public init?(_ duration: Swift.Duration) {
