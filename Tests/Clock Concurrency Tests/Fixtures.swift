@@ -42,7 +42,9 @@ struct Ticking: Clock.`Protocol` {
 
     let now: Instant
 
-    func sleep(until deadline: Instant, tolerance: Span?) async throws {}
+    func sleep(until deadline: Instant, tolerance: Span?) async throws {
+        guard now <= deadline else { throw CancellationError() }
+    }
 }
 
 extension Ticking.Span {
