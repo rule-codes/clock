@@ -1,236 +1,5 @@
 [
   {
-    "place": "Sources/Clock Throttle/Clock.Limiter.swift hold index",
-    "digest": "8bd954d01f281b0e-a4af1776aabe3037",
-    "claim": "precondition",
-    "reason": "InstantProtocol fixes this requirement, which can neither throw nor return nothing. The clock must have an instant that far from now. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Any.Instant.swift advanced arithmetic",
-    "digest": "0c0ca297e252c6cf-2c5d07f0084029ac",
-    "claim": "precondition",
-    "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing. The sum of the two durations must fit in the wrapped clock's own duration. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Any.Instant.swift duration arithmetic",
-    "digest": "aa8bfaf9240c8c85-2c5d07f0084029ac",
-    "claim": "precondition",
-    "reason": "InstantProtocol fixes duration(to:), which can neither throw nor return nothing. The difference must fit in the wrapped clock's own duration. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Any.swift init index",
-    "digest": "cb06101dccb24e90-57cc04cd57fd2d46",
-    "claim": "precondition",
-    "reason": "InstantProtocol fixes this requirement, which can neither throw nor return nothing. The offset must lead to an instant that the wrapped clock can name. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Any.swift init unseen",
-    "digest": "5ef814e8980ba2cb-9870ab54e0cb66e6",
-    "claim": "precondition",
-    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The instant erased must be one the wrapped clock can name. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Any.swift init index",
-    "digest": "1bf6de8eb632eada-9870ab54e0cb66e6",
-    "claim": "precondition",
-    "reason": "InstantProtocol fixes this requirement, which can neither throw nor return nothing. The offset must lead to an instant that the wrapped clock can name. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Hosted.Wake.swift fire unseen",
-    "digest": "c55f9502c293204c-42e1e3616e6c9694",
-    "claim": "safe",
-    "reason": "A checked continuation stops only when it is resumed twice. `fired.exchange(true)` in fire() gives false to the first call alone, `fired` is private and written nowhere else, and the continuation is private to this class and resumed only here.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Hosted.swift now call",
-    "digest": "a6f08eec03c35a54-83e89d084deabd00",
-    "claim": "precondition",
-    "reason": "_Concurrency.Clock fixes `now`, which can neither throw nor return nothing. The time the host says has passed must be below 2^63 seconds; it is cut to whole nanoseconds before. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Test.Suspensions.Entry.swift resume unseen",
-    "digest": "bc5546b37aba0691-fef409477334e78c",
-    "claim": "safe",
-    "reason": "A checked continuation stops only when it is resumed twice. The entry is resumed once: wait(until:unless:) resumes it only when it was not inserted, and an inserted one is taken out of `timeline` under its lock, by remove(place) or advance(to:), before it is resumed; `take(at:)` takes it out for good, and reserve() gives each wait a place of its own.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Test.Suspensions.swift wait unseen",
-    "digest": "fba81152e0cf6127-befc615ed3a57ac5",
-    "claim": "safe",
-    "reason": "A checked continuation stops only when it is resumed twice. wake(_:on:) makes one Acknowledgement for one entry, that entry is resumed once, and the wait it wakes resumes it in this one defer, which runs once.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Test.Timeline.swift take index",
-    "digest": "1b82d8626945ba43-4dd22429acb6aaf0",
-    "claim": "safe",
-    "reason": "take(at:) is internal. Its two callers hand on an index of `entries` as it stands: remove(_:) the one firstIndex just found, and advance(to:) the one `earliest` read from `entries.indices`, with no write to `entries` between.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Dependency/Clock.Key.Wall.swift liveValue unseen",
-    "digest": "2449c077d1a4f35f-8c12668836b2a1c1",
-    "claim": "safe",
-    "reason": "clock_gettime reports a failure in its result and never stops. It is given CLOCK_REALTIME and the address of `spec`, a local timespec that starts at zero and so stays valid when nothing is written.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Dependency/Dependency.Values.swift clock call",
-    "digest": "3a068942ca6a22d4-b8e47c511b3275eb",
-    "claim": "safe",
-    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Dependency/Dependency.Values.swift clock call",
-    "digest": "3ecf3669e9082249-b8e47c511b3275eb",
-    "claim": "safe",
-    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Dependency/Dependency.Values.swift continuous call",
-    "digest": "2222c57f97e955d8-659e5ddca232b556",
-    "claim": "safe",
-    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key.Continuous, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Dependency/Dependency.Values.swift continuous call",
-    "digest": "7f977282624134d9-659e5ddca232b556",
-    "claim": "safe",
-    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key.Continuous, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Dependency/Dependency.Values.swift suspending call",
-    "digest": "70bebeb24c224f76-659e5ddca232b556",
-    "claim": "safe",
-    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key.Suspending, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Dependency/Dependency.Values.swift suspending call",
-    "digest": "8620fdb3bab530ca-659e5ddca232b556",
-    "claim": "safe",
-    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key.Suspending, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Dependency/Dependency.Values.swift now call",
-    "digest": "95f2733de75b707a-f1c3d7fbb14f9a7b",
-    "claim": "safe",
-    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key.Wall, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Dependency/Dependency.Values.swift now call",
-    "digest": "d71259f3b9073d37-f1c3d7fbb14f9a7b",
-    "claim": "safe",
-    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key.Wall, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Throttle/Clock.Limiter.swift attempt call",
-    "digest": "de6b95f304aed688-15d7373fccb21edd",
-    "claim": "precondition",
-    "reason": "The clock's instants must be ones whose distance its own type can count, and the retry instant must have a value in it: InstantProtocol fixes duration(to:) and advanced(by:), which can neither throw nor return nothing. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Throttle/Clock.Limiter.swift hold call",
-    "digest": "b03ba8c447004789-a4af1776aabe3037",
-    "claim": "precondition",
-    "reason": "The clock's instants must be ones whose distance its own type can count: InstantProtocol fixes duration(to:), which can neither throw nor return nothing. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Throttle/Clock.Limiter.swift penalise call",
-    "digest": "ab5e0b2ac0dfe4fb-2681fcd3c7751487",
-    "claim": "precondition",
-    "reason": "The clock's instants must be ones whose distance its own type can count, and the end of the strike must have a value in it: InstantProtocol fixes duration(to:) and advanced(by:), which can neither throw nor return nothing. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock/Clock.Deadline.swift remaining index",
-    "digest": "c85630a2f8d8c2eb-5ba61ecf1a6af5f4",
-    "claim": "precondition",
-    "reason": "InstantProtocol fixes this requirement, which can neither throw nor return nothing. The distance to the deadline must fit in the instant's own duration. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Any.swift init call",
-    "digest": "b172a2f9fccffb3e-57cc04cd57fd2d46",
-    "claim": "precondition",
-    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The instant erased must be one the wrapped clock can name. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Hosted.swift sleep call",
-    "digest": "8498668c1e5028c4-5e1cd71a1db52b41",
-    "claim": "precondition",
-    "reason": "This reads `now`, which _Concurrency.Clock fixes and which can neither throw nor return nothing, and takes over its condition: the time the host says has passed must be below 2^63 seconds. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Protocol.swift sleep call",
-    "digest": "6cfc50cda9d210f5-0d8feb7537f74816",
-    "claim": "precondition",
-    "reason": "The deadline is made by InstantProtocol's advanced(by:) and handed to sleep(until:tolerance:) of _Concurrency.Clock; the first can neither throw nor return nothing. The clock must have an instant that far from now. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Wall.swift sleep call",
-    "digest": "ec3c8abaa929dc3c-c2b579f1a274c141",
-    "claim": "precondition",
-    "reason": "sleep(for:tolerance:) of the pacing clock makes its deadline with InstantProtocol's advanced(by:), which can neither throw nor return nothing. The pacing clock must have an instant one interval from now. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Dependency/Clock.Key.swift liveValue call",
-    "digest": "38378dc76175ba7f-55f6a48e62f844bd",
-    "claim": "safe",
-    "reason": "init(_:) of Clock.Any reads the wrapped clock's now and stores three closures; it runs none of them. The condition listed beneath is that of the stored sleep, and it is stated there, at the call a user of the clock makes.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Dependency/Clock.Key.swift testValue call",
-    "digest": "009961e3b5ca4ffa-097ed1931eb22dd7",
-    "claim": "safe",
-    "reason": "init(_:) of Clock.Any reads the wrapped clock's now and stores three closures; it runs none of them. The condition listed beneath is that of the stored sleep, and it is stated there, at the call a user of the clock makes.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Throttle/Clock.Limiter.swift admission call",
-    "digest": "f37624138bd3501b-3a1b07f5009f503c",
-    "claim": "precondition",
-    "reason": "This hands its cost and key unchanged to attempt(_:for:) and takes over its condition: the clock's instants must be ones whose distance its own type can count, and the retry instant must have a value in it. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Throttle/Clock.Limiter.swift admission call",
-    "digest": "9a68facaf8d366d2-3a1b07f5009f503c",
-    "claim": "precondition",
-    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The retry instant must be one the clock can name. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
-    "place": "Sources/Clock Concurrency/Clock.Protocol.swift run call",
-    "digest": "49d13096bb2bb820-0d8feb7537f74816",
-    "claim": "precondition",
-    "reason": "sleep(for:tolerance:) makes its deadline with InstantProtocol's advanced(by:), which can neither throw nor return nothing. The clock must have an instant one interval after each pass. An exit test holds the boundary.",
-    "writer": 9703
-  },
-  {
     "place": "Sources/Clock Concurrency/Clock.Protocol.swift Clock.`Protocol`.race unrun",
     "digest": "27462b5c0e0f1c2e",
     "claim": "unreachable",
@@ -287,87 +56,388 @@
     "writer": 9703
   },
   {
+    "place": "Sources/Clock Throttle/Clock.Limiter.swift hold index",
+    "digest": "8bd954d01f281b0e-fcf9bf2c5462a130",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes this requirement, which can neither throw nor return nothing. The clock must have an instant that far from now. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Any.Instant.swift advanced arithmetic",
+    "digest": "0c0ca297e252c6cf-b04c70a2dfe8bef1",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing. The sum of the two durations must fit in the wrapped clock's own duration. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Any.Instant.swift duration arithmetic",
+    "digest": "aa8bfaf9240c8c85-b04c70a2dfe8bef1",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes duration(to:), which can neither throw nor return nothing. The difference must fit in the wrapped clock's own duration. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Any.swift init index",
+    "digest": "cb06101dccb24e90-091b31695edd9f13",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes this requirement, which can neither throw nor return nothing. The offset must lead to an instant that the wrapped clock can name. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Any.swift init unseen",
+    "digest": "5ef814e8980ba2cb-bcc3aeaf0677acbb",
+    "claim": "precondition",
+    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The instant erased must be one the wrapped clock can name. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Any.swift init index",
+    "digest": "1bf6de8eb632eada-bcc3aeaf0677acbb",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes this requirement, which can neither throw nor return nothing. The offset must lead to an instant that the wrapped clock can name. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
     "place": "Sources/Clock Concurrency/Clock.Attempt.swift open unseen",
-    "digest": "9f09fa449112b23b-73af18c270e80673",
+    "digest": "9f09fa449112b23b-6771a2d2cfe1346c",
     "claim": "safe",
     "reason": "An unsafe continuation must be resumed once. `waiting` is private and holds the continuation that opened() stored, open() alone resumes it, and race, the only user of an attempt, makes one for each call and opens it once.",
-    "writer": 9703
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Hosted.Wake.swift fire unseen",
+    "digest": "c55f9502c293204c-4f265968d48a4585",
+    "claim": "safe",
+    "reason": "A checked continuation stops only when it is resumed twice. `fired.exchange(true)` in fire() gives false to the first call alone, `fired` is private and written nowhere else, and the continuation is private to this class and resumed only here.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Hosted.swift now call",
+    "digest": "a6f08eec03c35a54-bad124a600e51095",
+    "claim": "precondition",
+    "reason": "_Concurrency.Clock fixes `now`, which can neither throw nor return nothing. The time the host says has passed must be below 2^63 seconds; it is cut to whole nanoseconds before. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol where Duration is Swift.Duration.swift deadline index",
+    "digest": "9e2f7be6af89c629-d3c107461d53abcd",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing. The condition before it adds at most Int64.max / 2 seconds and nothing below zero, so the clock must have an instant that far from its now. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol where Duration is Swift.Duration.swift sleep unseen",
+    "digest": "990c2da8a6b2a932-d3c107461d53abcd",
+    "claim": "safe",
+    "reason": "makeStream() is handed no value: the buffering policy is its default, .unbounded, and it states no precondition.",
+    "writer": 11115
   },
   {
     "place": "Sources/Clock Concurrency/Clock.Protocol.swift race unseen",
-    "digest": "3458eb2c32537e5b-434da2b35285d3e3",
+    "digest": "3458eb2c32537e5b-745415cca529d91e",
     "claim": "safe",
     "reason": "addImmediateTask takes every closure and has no stated condition: it starts the child task, also in a cancelled group. The closure handed over is written here.",
-    "writer": 9703
+    "writer": 11115
   },
   {
     "place": "Sources/Clock Concurrency/Clock.Protocol.swift race precondition",
-    "digest": "baf436918f380cfc-434da2b35285d3e3",
+    "digest": "baf436918f380cfc-745415cca529d91e",
     "claim": "safe",
     "reason": "`attempt.outcome` is written on both paths, the success and the catch, of the child task that this function adds in every case, before that child ends; withTaskGroup returns only after its children ended, so it holds a value here.",
-    "writer": 9703
+    "writer": 11115
   },
   {
-    "place": "Sources/Clock Concurrency/Clock.Protocol.swift reaches call",
-    "digest": "17b944752c708a89-f6e2e084937fcae5",
-    "claim": "precondition",
-    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The instant is the caller's deadline, handed on by race. An exit test holds the boundary.",
-    "writer": 9703
+    "place": "Sources/Clock Concurrency/Clock.Test.Suspensions.Entry.swift resume unseen",
+    "digest": "bc5546b37aba0691-4e8a5d94a9fbe6ef",
+    "claim": "safe",
+    "reason": "A checked continuation stops only when it is resumed twice. The entry is resumed once: wait(until:unless:) resumes it only when it was not inserted, and an inserted one is taken out of `timeline` under its lock, by remove(place) or advance(to:), before it is resumed; `take(at:)` takes it out for good, and reserve() gives each wait a place of its own.",
+    "writer": 11115
   },
   {
-    "place": "Sources/Clock Concurrency/Clock.Protocol.swift race call",
-    "digest": "31d575232d3764e9-434da2b35285d3e3",
-    "claim": "precondition",
-    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The instant is the caller's deadline and must be one the clock can name. An exit test holds the boundary.",
-    "writer": 9703
+    "place": "Sources/Clock Concurrency/Clock.Test.Suspensions.State.swift withdraw index",
+    "digest": "8d9bb559cb57aaae-18d52f1ba2ff143d",
+    "claim": "safe",
+    "reason": "The index is the one firstIndex has just found in `watchers`, in the same expression, with no write between.",
+    "writer": 11115
   },
   {
-    "place": "Sources/Clock Concurrency/Clock.Protocol.swift within call",
-    "digest": "923d25a6dfff9795-fb3633b4c15d6aeb",
-    "claim": "precondition",
-    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The deadline must be an instant the clock can name. An exit test holds the boundary.",
-    "writer": 9703
+    "place": "Sources/Clock Concurrency/Clock.Test.Suspensions.swift wait unseen",
+    "digest": "d4eb004426538b93-fbe32ddbcdcdefad",
+    "claim": "safe",
+    "reason": "A checked continuation stops only when it is resumed twice. satisfied() takes each watcher it returns out of `watchers` under the lock, so no later insert and no cancellation gets it again.",
+    "writer": 11115
   },
   {
-    "place": "Sources/Clock Concurrency/Clock.Protocol.swift within call",
-    "digest": "2357b86928c5adf1-36f58f048e5e8c57",
-    "claim": "precondition",
-    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The deadline that the closure gives must be an instant the clock can name. An exit test holds the boundary.",
-    "writer": 9703
+    "place": "Sources/Clock Concurrency/Clock.Test.Suspensions.swift wait unseen",
+    "digest": "04f94131592ee5b3-fbe32ddbcdcdefad",
+    "claim": "safe",
+    "reason": "A checked continuation stops only when it is resumed twice. wake(_:on:) makes one Acknowledgement for one entry, that entry is resumed once, and the wait it wakes resumes it in this one defer, which runs once.",
+    "writer": 11115
   },
   {
-    "place": "Sources/Clock Concurrency/Clock.Protocol.swift within call",
-    "digest": "6a3b04823c346638-434da2b35285d3e3",
-    "claim": "precondition",
-    "reason": "The limit becomes a deadline by InstantProtocol's advanced(by:), which can neither throw nor return nothing. The clock must have an instant that far from now. An exit test holds the boundary.",
-    "writer": 9703
+    "place": "Sources/Clock Concurrency/Clock.Test.Suspensions.swift asleep unseen",
+    "digest": "42f7c35acf9e7f44-dd6ba272044cb663",
+    "claim": "safe",
+    "reason": "A checked continuation stops only when it is resumed twice. withdraw(_:) takes the watcher out of `watchers` under the lock, so it gives it once; one that satisfied() has taken is not found, and one that asleep resumed at once was never appended.",
+    "writer": 11115
   },
   {
-    "place": "Sources/Clock Throttle/Clock.Retry.swift run call",
-    "digest": "0941fb52cd86aa13-fda3f88c57c49a6b",
+    "place": "Sources/Clock Concurrency/Clock.Test.Timeline.swift take index",
+    "digest": "1b82d8626945ba43-0cc5201c6c7ea09f",
+    "claim": "safe",
+    "reason": "take(at:) is internal. Its two callers hand on an index of `entries` as it stands: remove(_:) the one firstIndex just found, and advance(to:) the one `earliest` read from `entries.indices`, with no write to `entries` between.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Dependency/Clock.Key.Wall.swift liveValue unseen",
+    "digest": "2449c077d1a4f35f-c450f6c0201b9204",
+    "claim": "safe",
+    "reason": "clock_gettime reports a failure in its result and never stops. It is given CLOCK_REALTIME and the address of `spec`, a local timespec that starts at zero and so stays valid when nothing is written.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Dependency/Dependency.Values.swift clock call",
+    "digest": "00a66ce3c3d0a3a7-50da3f5d6ca5d5ce",
+    "claim": "safe",
+    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Dependency/Dependency.Values.swift clock call",
+    "digest": "c98090884a5c192b-50da3f5d6ca5d5ce",
+    "claim": "safe",
+    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Dependency/Dependency.Values.swift continuous call",
+    "digest": "830ac69659e4de5e-659e5ddca232b556",
+    "claim": "safe",
+    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key.Continuous, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Dependency/Dependency.Values.swift continuous call",
+    "digest": "aa6f743db8b61f6e-659e5ddca232b556",
+    "claim": "safe",
+    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key.Continuous, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Dependency/Dependency.Values.swift suspending call",
+    "digest": "062e38e717081e21-659e5ddca232b556",
+    "claim": "safe",
+    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key.Suspending, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Dependency/Dependency.Values.swift suspending call",
+    "digest": "d58b0a58d5c31078-659e5ddca232b556",
+    "claim": "safe",
+    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key.Suspending, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Dependency/Dependency.Values.swift now call",
+    "digest": "afd123ccb851f0bf-e2d5cd01ed45f47f",
+    "claim": "safe",
+    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key.Wall, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Dependency/Dependency.Values.swift now call",
+    "digest": "f9c2871fdaab8bf8-e2d5cd01ed45f47f",
+    "claim": "safe",
+    "reason": "The one stop beneath is for a default that reads its own key. The defaults of Clock.Key.Wall, its liveValue and testValue in this package, build a clock from literals and closures and read no dependency value, so no read of this key can come back to itself.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Throttle/Clock.Limiter.swift attempt call",
+    "digest": "de6b95f304aed688-4c6a6039a5a7b718",
     "claim": "precondition",
-    "reason": "sleep(for:tolerance:) of the caller's clock makes its deadline with InstantProtocol's advanced(by:), which can neither throw nor return nothing. The clock must have an instant that delay from now; the delay is never above the ceiling of the backoff. An exit test holds the boundary.",
-    "writer": 9703
+    "reason": "The clock's instants must be ones whose distance its own type can count, and the retry instant must have a value in it: InstantProtocol fixes duration(to:) and advanced(by:), which can neither throw nor return nothing. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Throttle/Clock.Limiter.swift hold call",
+    "digest": "b03ba8c447004789-fcf9bf2c5462a130",
+    "claim": "precondition",
+    "reason": "The clock's instants must be ones whose distance its own type can count: InstantProtocol fixes duration(to:), which can neither throw nor return nothing. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Throttle/Clock.Limiter.swift penalise call",
+    "digest": "ab5e0b2ac0dfe4fb-cbfb95ccc7c2c1f6",
+    "claim": "precondition",
+    "reason": "The clock's instants must be ones whose distance its own type can count, and the end of the strike must have a value in it: InstantProtocol fixes duration(to:) and advanced(by:), which can neither throw nor return nothing. An exit test holds the boundary.",
+    "writer": 11115
   },
   {
     "place": "Sources/Clock Throttle/Clock.Retry.swift shortened arithmetic",
-    "digest": "3719f235f601b55d-259ccef4a05dccf7",
+    "digest": "3719f235f601b55d-f78bbd5fa510f487",
     "claim": "safe",
     "reason": "The product cannot leave the range of Duration: the factor is drawn from 0...share, `share` is cut to 1 at most where run(on:jitter:using:_:again:), the only caller, makes it, and the delay handed over is one of `backoff`, whose ceiling is a quarter of the longest Duration.",
-    "writer": 9703
+    "writer": 11115
   },
   {
     "place": "Sources/Clock Throttle/Clock.Retry.swift shortened unseen",
-    "digest": "57be21cebd285230-259ccef4a05dccf7",
+    "digest": "57be21cebd285230-f78bbd5fa510f487",
     "claim": "safe",
     "reason": "Double.random(in:using:) stops only on a range that is not finite. The range is 0...share, and run(on:jitter:using:_:again:), the only caller, cuts `share` to 1 at most and calls only where it is above 0, which NaN is not.",
-    "writer": 9703
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock/Clock.Deadline.swift remaining index",
+    "digest": "c85630a2f8d8c2eb-15f295340af89493",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes this requirement, which can neither throw nor return nothing. The distance to the deadline must fit in the instant's own duration. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Any.swift init call",
+    "digest": "b172a2f9fccffb3e-091b31695edd9f13",
+    "claim": "precondition",
+    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The instant erased must be one the wrapped clock can name. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Hosted.swift sleep call",
+    "digest": "8498668c1e5028c4-b6331d55981772d4",
+    "claim": "precondition",
+    "reason": "This reads `now`, which _Concurrency.Clock fixes and which can neither throw nor return nothing, and takes over its condition: the time the host says has passed must be below 2^63 seconds. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol where Duration is Swift.Duration.swift sleep call",
+    "digest": "fcb9f497eaefd708-d3c107461d53abcd",
+    "claim": "precondition",
+    "reason": "This calls deadline(in:) and takes over its condition: InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, so the clock must have an instant the duration from its now, for a duration below Int64.max / 2 seconds. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol where Duration is Swift.Duration.swift sleep call",
+    "digest": "ba532004e0ba013b-d3c107461d53abcd",
+    "claim": "precondition",
+    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The instant is the one deadline(in:) gives, and the clock must be able to name it. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol where Duration is Swift.Duration.swift within call",
+    "digest": "92d01ef047cb6bb9-745415cca529d91e",
+    "claim": "precondition",
+    "reason": "This calls deadline(in:) and takes over its condition: InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, so the clock must have an instant the limit from its now, for a limit below Int64.max / 2 seconds. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol.swift sleep call",
+    "digest": "6cfc50cda9d210f5-8137596b8f4560c3",
+    "claim": "precondition",
+    "reason": "The deadline is made by InstantProtocol's advanced(by:) and handed to sleep(until:tolerance:) of _Concurrency.Clock; the first can neither throw nor return nothing. The clock must have an instant that far from now. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol.swift reaches call",
+    "digest": "17b944752c708a89-446d2cf7f1ca9dda",
+    "claim": "precondition",
+    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The instant is the caller's deadline, handed on by race. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Dependency/Clock.Key.swift liveValue call",
+    "digest": "38378dc76175ba7f-dc9c880f66d13c20",
+    "claim": "safe",
+    "reason": "init(_:) of Clock.Any reads the wrapped clock's now and stores three closures; it runs none of them. The condition listed beneath is that of the stored sleep, and it is stated there, at the call a user of the clock makes.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Dependency/Clock.Key.swift testValue call",
+    "digest": "009961e3b5ca4ffa-76a3f3ab09896352",
+    "claim": "safe",
+    "reason": "init(_:) of Clock.Any reads the wrapped clock's now and stores three closures; it runs none of them. The condition listed beneath is that of the stored sleep, and it is stated there, at the call a user of the clock makes.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Throttle/Clock.Limiter.swift admission call",
+    "digest": "f37624138bd3501b-5298dccd0f28a211",
+    "claim": "precondition",
+    "reason": "This hands its cost and key unchanged to attempt(_:for:) and takes over its condition: the clock's instants must be ones whose distance its own type can count, and the retry instant must have a value in it. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Throttle/Clock.Limiter.swift admission call",
+    "digest": "9a68facaf8d366d2-5298dccd0f28a211",
+    "claim": "precondition",
+    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The retry instant must be one the clock can name. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol.swift run call",
+    "digest": "d64f888b3da79684-8137596b8f4560c3",
+    "claim": "precondition",
+    "reason": "sleep(for:tolerance:) makes its deadline with InstantProtocol's advanced(by:), which can neither throw nor return nothing. The clock must have an instant one interval after each pass. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol where Duration is Swift.Duration.swift run call",
+    "digest": "c0ba8672dfdd6c1b-d3c107461d53abcd",
+    "claim": "precondition",
+    "reason": "sleep(for:tolerance:) makes its deadline with InstantProtocol's advanced(by:), which can neither throw nor return nothing. The clock must have an instant one interval after each pass. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol.swift race call",
+    "digest": "31d575232d3764e9-745415cca529d91e",
+    "claim": "precondition",
+    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The instant is the caller's deadline and must be one the clock can name. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Wall.swift sleep call",
+    "digest": "834bf8eda47b4192-cbfedfaf8739af1a",
+    "claim": "precondition",
+    "reason": "sleep(for:tolerance:) of the pacing clock makes its deadline with InstantProtocol's advanced(by:), which can neither throw nor return nothing. The pacing clock must have an instant one interval from now. An exit test holds the boundary.",
+    "writer": 11115
   },
   {
     "place": "Sources/Clock Throttle/Clock.Retry.swift run call",
-    "digest": "6217adbd1f9c2efc-fda3f88c57c49a6b",
+    "digest": "9de25959b6f950a1-20000eb56cda6352",
+    "claim": "precondition",
+    "reason": "sleep(for:tolerance:) of the caller's clock makes its deadline with InstantProtocol's advanced(by:), which can neither throw nor return nothing. The clock must have an instant that delay from now; the delay is never above the ceiling of the backoff. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol.swift within call",
+    "digest": "923d25a6dfff9795-a61bed2df20b4e36",
+    "claim": "precondition",
+    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The deadline must be an instant the clock can name. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol.swift within call",
+    "digest": "2357b86928c5adf1-909bb73b433b8e22",
+    "claim": "precondition",
+    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The deadline that the closure gives must be an instant the clock can name. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Throttle/Clock.Retry.swift run call",
+    "digest": "9559ab5e9e3a72d3-20000eb56cda6352",
     "claim": "precondition",
     "reason": "This hands its clock to run(on:jitter:using:_:again:) and takes over its condition: InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, so the clock must have an instant each delay from now. An exit test holds the boundary.",
-    "writer": 9703
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol where Duration is Swift.Duration.swift within call",
+    "digest": "ab4a71d253e54e10-745415cca529d91e",
+    "claim": "precondition",
+    "reason": "This calls deadline(in:) and takes over its condition: InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, so the clock must have an instant the limit from its now, for a limit below Int64.max / 2 seconds. An exit test holds the boundary.",
+    "writer": 11115
+  },
+  {
+    "place": "Sources/Clock Concurrency/Clock.Protocol.swift within call",
+    "digest": "6a3b04823c346638-745415cca529d91e",
+    "claim": "precondition",
+    "reason": "The limit becomes a deadline by InstantProtocol's advanced(by:), which can neither throw nor return nothing. The clock must have an instant that far from now. An exit test holds the boundary.",
+    "writer": 11115
   }
 ]

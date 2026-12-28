@@ -28,3 +28,35 @@ struct Breaking: Clock.`Protocol` {
         throw Broken()
     }
 }
+
+struct Ticking: Clock.`Protocol` {
+    struct Span: DurationProtocol, Hashable {
+        let count: Int
+    }
+
+    struct Instant: InstantProtocol {
+        let tick: Int
+    }
+
+    static var ending: Ticking { Ticking(now: Instant(tick: .max)) }
+
+    let now: Instant
+
+    func sleep(until deadline: Instant, tolerance: Span?) async throws {}
+}
+
+extension Ticking.Span {
+    static let zero = Self(count: 0)
+    static func < (lhs: Self, rhs: Self) -> Bool { lhs.count < rhs.count }
+    static func + (lhs: Self, rhs: Self) -> Self { Self(count: lhs.count + rhs.count) }
+    static func - (lhs: Self, rhs: Self) -> Self { Self(count: lhs.count - rhs.count) }
+    static func / (lhs: Self, rhs: Int) -> Self { Self(count: lhs.count / rhs) }
+    static func * (lhs: Self, rhs: Int) -> Self { Self(count: lhs.count * rhs) }
+    static func / (lhs: Self, rhs: Self) -> Double { Double(lhs.count) / Double(rhs.count) }
+}
+
+extension Ticking.Instant {
+    func advanced(by duration: Ticking.Span) -> Self { Self(tick: tick + duration.count) }
+    func duration(to other: Self) -> Ticking.Span { Ticking.Span(count: other.tick - tick) }
+    static func < (lhs: Self, rhs: Self) -> Bool { lhs.tick < rhs.tick }
+}

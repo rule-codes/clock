@@ -39,6 +39,19 @@ struct `Clock.Protocol Tests` {
     }
 
     @Test
+    func `a sleep of another clock's own duration past its last instant stops`() async {
+        await #expect(processExitsWith: .success) {
+            try await Ticking.ending.sleep(for: Ticking.Span(count: 0))
+        }
+        await #expect(processExitsWith: .failure) {
+            try await Ticking.ending.sleep(for: Ticking.Span(count: 1))
+        }
+        await #expect(processExitsWith: .failure) {
+            _ = try await Ticking.ending.within(Ticking.Span(count: 1)) { () async throws(CancellationError) in 0 }
+        }
+    }
+
+    @Test
     func `an interval past the clock's last instant stops`() async {
         await #expect(processExitsWith: .failure) {
             await Clock.Immediate.ending.run(every: .seconds(1)) { false }
