@@ -4,7 +4,7 @@ Use the Clock module to name points and deadlines on one clock's timeline withou
 
 Class: atom.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -15,6 +15,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "Clock Throttle", package: "clock")`, which needs `traits: ["Throttle"]` on the `.package` line
 - `.product(name: "Clock Interposed", package: "clock")`, which needs `traits: ["Interposed"]` on the `.package` line
 - `.product(name: "Clock Interposed Interposition", package: "clock")`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
@@ -82,6 +86,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Clock.Test.Timeline` (struct)
 - `Clock.Test.Timeline.Place` (struct)
 - `Clock.Wall` (class)
+- `Clock.Wall.Interval` (struct)
 
 ### Clock_Throttle
 
