@@ -6,6 +6,7 @@ import Testing
 struct `Clock.Protocol Tests` {
     final class Passes {
         var count = 0
+        var task: Task<Void, Never>?
     }
 
     @Test
@@ -56,6 +57,31 @@ struct `Clock.Protocol Tests` {
         await #expect(processExitsWith: .failure) {
             await Clock.Immediate.ending.run(every: .seconds(1)) { false }
         }
+    }
+
+    @Test
+    func `another clock's own interval is slept only after a pass that says no more waits, and a sleep that fails ends the passes`() async {
+        let passes = Passes()
+        await Ticking(now: Ticking.Instant(tick: 0)).run(every: Ticking.Span(count: -1)) {
+            passes.count += 1
+            return passes.count < 3
+        }
+        #expect(passes.count == 3)
+    }
+
+    @Test
+    func `another clock's own interval that was slept is followed by a pass until the task is cancelled`() async {
+        let passes = Passes()
+        let task = Task { @MainActor in
+            await Ticking(now: Ticking.Instant(tick: 0)).run(every: Ticking.Span(count: 1)) {
+                passes.count += 1
+                if passes.count == 3 { passes.task?.cancel() }
+                return false
+            }
+        }
+        passes.task = task
+        await task.value
+        #expect(passes.count == 3)
     }
 
     @Test
