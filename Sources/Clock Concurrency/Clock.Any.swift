@@ -1,7 +1,7 @@
 public import _Concurrency
 
 extension Clock {
-    @frozen public struct `Any`<D: DurationProtocol & Hashable>: Sendable {
+    @frozen public struct `Any`<D: DurationProtocol & Hashable> {
         private let _now: @Sendable () -> D
         private let _minimumResolution: @Sendable () -> D
         // swift-linter:disable:next untyped throws

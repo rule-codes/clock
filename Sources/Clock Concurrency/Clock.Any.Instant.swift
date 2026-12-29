@@ -1,5 +1,5 @@
 extension Clock.`Any` {
-    @frozen public struct Instant: Sendable {
+    @frozen public struct Instant {
         let offset: D
     }
 }
