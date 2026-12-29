@@ -39,8 +39,9 @@
                         throw .impossible
 
                     case .refused(let retry):
+                        let now = clock.now
                         do {
-                            try await clock.sleep(until: retry, tolerance: nil)
+                            try await clock.sleep(until: now.duration(to: retry) < Timer.century ? retry : now.advanced(by: Timer.century), tolerance: nil)
                         } catch {
                             throw .cancelled
                         }

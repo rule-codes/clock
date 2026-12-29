@@ -120,10 +120,10 @@
   },
   {
     "place": "Sources/Clock Concurrency/Clock.Protocol where Duration is Swift.Duration.swift deadline index",
-    "digest": "9e2f7be6af89c629-d3c107461d53abcd",
+    "digest": "c203612f2417b08a-e090275a7864581e",
     "claim": "precondition",
-    "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing. The condition before it adds at most Int64.max / 2 seconds and nothing below zero, so the clock must have an instant that far from its now. An exit test holds the boundary.",
-    "writer": 11115
+    "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing. The condition before it adds less than a century and nothing below zero, so the clock must have an instant that far from its now. An exit test holds the boundary.",
+    "writer": 10969
   },
   {
     "place": "Sources/Clock Concurrency/Clock.Protocol where Duration is Swift.Duration.swift sleep unseen",
@@ -311,8 +311,8 @@
     "place": "Sources/Clock Concurrency/Clock.Protocol where Duration is Swift.Duration.swift sleep call",
     "digest": "fcb9f497eaefd708-d3c107461d53abcd",
     "claim": "precondition",
-    "reason": "This calls deadline(in:) and takes over its condition: InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, so the clock must have an instant the duration from its now, for a duration below Int64.max / 2 seconds. An exit test holds the boundary.",
-    "writer": 11115
+    "reason": "This calls deadline(in:) and takes over its condition: InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, so the clock must have an instant the duration from its now, for a duration below a century. An exit test holds the boundary.",
+    "writer": 10969
   },
   {
     "place": "Sources/Clock Concurrency/Clock.Protocol where Duration is Swift.Duration.swift sleep call",
@@ -325,8 +325,8 @@
     "place": "Sources/Clock Concurrency/Clock.Protocol where Duration is Swift.Duration.swift within call",
     "digest": "92d01ef047cb6bb9-745415cca529d91e",
     "claim": "precondition",
-    "reason": "This calls deadline(in:) and takes over its condition: InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, so the clock must have an instant the limit from its now, for a limit below Int64.max / 2 seconds. An exit test holds the boundary.",
-    "writer": 11115
+    "reason": "This calls deadline(in:) and takes over its condition: InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, so the clock must have an instant the limit from its now, for a limit below a century. An exit test holds the boundary.",
+    "writer": 10969
   },
   {
     "place": "Sources/Clock Concurrency/Clock.Protocol.swift sleep call",
@@ -365,10 +365,24 @@
   },
   {
     "place": "Sources/Clock Throttle/Clock.Limiter.swift admission call",
-    "digest": "9a68facaf8d366d2-5298dccd0f28a211",
+    "digest": "2f6f8784b4bcd733-c1024343f83cf0b1",
     "claim": "precondition",
-    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The retry instant must be one the clock can name. An exit test holds the boundary.",
-    "writer": 11115
+    "reason": "The clock's own sleep(until:tolerance:), which _Concurrency.Clock fixes, compares the deadline with its now and has no error for one it cannot name. The instant slept until is the retry instant, or one a century from now where the retry instant is that far or further, and the clock must be able to name it. An exit test holds the boundary.",
+    "writer": 10969
+  },
+  {
+    "place": "Sources/Clock Throttle/Clock.Limiter.swift admission index",
+    "digest": "007505e183cfe054-8174d952aec2d89f",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes duration(to:), which can neither throw nor return nothing. The distance from now to the retry instant must have a value in the clock's own duration.",
+    "writer": 10969
+  },
+  {
+    "place": "Sources/Clock Throttle/Clock.Limiter.swift admission index",
+    "digest": "6f5175e7b42f2134-8174d952aec2d89f",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing. It is reached only where the retry instant, which the clock has named, is a century or more from now, so the clock must have an instant a century from now.",
+    "writer": 10969
   },
   {
     "place": "Sources/Clock Concurrency/Clock.Protocol.swift run call",
@@ -400,10 +414,17 @@
   },
   {
     "place": "Sources/Clock Throttle/Clock.Retry.swift run call",
-    "digest": "9de25959b6f950a1-20000eb56cda6352",
+    "digest": "ec1a5658acaa1e29-281d004f663d4256",
     "claim": "precondition",
-    "reason": "sleep(for:tolerance:) of the caller's clock makes its deadline with InstantProtocol's advanced(by:), which can neither throw nor return nothing. The clock must have an instant that delay from now; the delay is never above the ceiling of the backoff. An exit test holds the boundary.",
-    "writer": 11115
+    "reason": "The delay becomes a deadline by InstantProtocol's advanced(by:), which can neither throw nor return nothing, and sleep(until:tolerance:) of _Concurrency.Clock has no error for an instant the clock cannot name. The delay added is at most a century and never below zero, so the clock must have an instant that far from now. An exit test holds the boundary.",
+    "writer": 10969
+  },
+  {
+    "place": "Sources/Clock Throttle/Clock.Retry.swift run index",
+    "digest": "19af97e8f8d694dd-8654952b898ce9c9",
+    "claim": "precondition",
+    "reason": "InstantProtocol fixes advanced(by:), which can neither throw nor return nothing. The delay added is at most a century and never below zero, so the clock must have an instant that far from now. An exit test holds the boundary.",
+    "writer": 10969
   },
   {
     "place": "Sources/Clock Concurrency/Clock.Protocol.swift within call",
@@ -430,8 +451,8 @@
     "place": "Sources/Clock Concurrency/Clock.Protocol where Duration is Swift.Duration.swift within call",
     "digest": "ab4a71d253e54e10-745415cca529d91e",
     "claim": "precondition",
-    "reason": "This calls deadline(in:) and takes over its condition: InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, so the clock must have an instant the limit from its now, for a limit below Int64.max / 2 seconds. An exit test holds the boundary.",
-    "writer": 11115
+    "reason": "This calls deadline(in:) and takes over its condition: InstantProtocol fixes advanced(by:), which can neither throw nor return nothing, so the clock must have an instant the limit from its now, for a limit below a century. An exit test holds the boundary.",
+    "writer": 10969
   },
   {
     "place": "Sources/Clock Concurrency/Clock.Protocol.swift within call",

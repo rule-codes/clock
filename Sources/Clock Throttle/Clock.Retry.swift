@@ -75,7 +75,7 @@
                         delay = Self.shortened(delay, by: share, using: &generator)
                     }
                     do {
-                        try await clock.sleep(for: delay)
+                        try await clock.sleep(until: clock.now.advanced(by: Swift.max(Swift.min(delay, Timer.century), .zero)), tolerance: nil)
                     } catch {
                         throw .cancelled
                     }

@@ -2,8 +2,11 @@ public import Clock
 public import _Concurrency
 
 extension Clock.`Protocol` where Duration == Swift.Duration {
+    @inlinable
+    package static var century: Duration { .seconds(3_155_760_000 as Int64) }
+
     public func deadline(in limit: Duration) -> Clock.Deadline<Instant> {
-        limit < .seconds(Int64.max / 2) ? .at(now.advanced(by: max(limit, .zero))) : .never
+        limit < Self.century ? .at(now.advanced(by: max(limit, .zero))) : .never
     }
 
     // swift-linter:disable:next untyped throws

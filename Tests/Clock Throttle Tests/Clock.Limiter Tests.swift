@@ -149,6 +149,30 @@
         }
 
         @Test
+        func `a wait no clock can sleep through at once lasts until it is cancelled`() async {
+            await #expect(processExitsWith: .success) {
+                let (sleeping, sleeper) = AsyncStream<Void>.makeStream()
+                let limiter = Clock.Limiter<Int, Reporting>([try Throttle(1, per: .seconds(Int64.max))], clock: Reporting(sleeping: sleeper))
+                try await limiter.admission(for: 1)
+                let task = Task { try await limiter.admission(for: 1) }
+                for await _ in sleeping { break }
+                _ = await limiter.count
+                task.cancel()
+                await #expect(throws: Clock.Limiter<Int, Reporting>.Error.cancelled) { try await task.value }
+            }
+        }
+
+        @Test
+        func `a wait longer than a century is slept a century at a time`() async throws {
+            let clock = Clock.Immediate()
+            let limiter = Clock.Limiter<Int, Clock.Immediate>([try Throttle(1, per: .seconds(4_000_000_000 as Int64))], clock: clock)
+            let start = clock.now
+            try await limiter.admission(for: 1)
+            try await limiter.admission(for: 1)
+            #expect(clock.now == start.advanced(by: .seconds(4_000_000_000 as Int64)))
+        }
+
+        @Test
         func `a wait past the clock's last instant stops`() async {
             await #expect(processExitsWith: .failure) {
                 let clock = Clock.`Any`(Clock.Immediate.ending)

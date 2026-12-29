@@ -8,6 +8,17 @@
         }
     }
 
+    struct Reporting: Clock.`Protocol` {
+        let sleeping: AsyncStream<Void>.Continuation
+
+        var now: ContinuousClock.Instant { ContinuousClock().now }
+
+        func sleep(until deadline: ContinuousClock.Instant, tolerance: Swift.Duration?) async throws {
+            sleeping.yield()
+            try await ContinuousClock().sleep(until: deadline, tolerance: tolerance)
+        }
+    }
+
     struct Waking: Clock.`Protocol` {
         let clock = Clock.Immediate()
 

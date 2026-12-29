@@ -256,6 +256,29 @@
         }
 
         @Test
+        func `a delay no clock can sleep through lasts until it is cancelled`() async {
+            await #expect(processExitsWith: .success) {
+                let longest = Duration.seconds(Int64.max)
+                let retry = Clock.Retry(limit: 1, backoff: try Throttle.Backoff(first: longest, ceiling: longest))
+                let task = Task.immediate {
+                    try await retry.run(on: ContinuousClock(), { () throws(Failure) in 1 }, again: { _ in .again })
+                }
+                task.cancel()
+                await #expect(throws: Clock.Retry.Error<Failure>.cancelled) { _ = try await task.value }
+            }
+        }
+
+        @Test
+        func `a delay longer than a century is cut to a century`() async throws {
+            let long = Duration.seconds(4_000_000_000 as Int64)
+            let clock = Clock.Immediate()
+            let start = clock.now
+            let retry = Clock.Retry(limit: 1, backoff: try Throttle.Backoff(first: long, ceiling: long))
+            _ = try await retry.run(on: clock, { () throws(Failure) in 1 }, again: { _ in .again })
+            #expect(clock.now == start.advanced(by: .seconds(3_155_760_000 as Int64)))
+        }
+
+        @Test
         func `jitter leaves a stated delay as stated`() async throws {
             let clock = Clock.Test()
             let work = Work(successAt: 2)
