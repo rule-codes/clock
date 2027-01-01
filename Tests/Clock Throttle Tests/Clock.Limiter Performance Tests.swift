@@ -6,7 +6,7 @@
     import Testing
 
     extension `Throttle Tests` {
-        @Suite(.serialized, .hang)
+        @Suite(.hang)
         struct Performance {}
     }
 
@@ -32,26 +32,25 @@
             print("benchmark: \(name): \(count) decisions in \(seconds) s: \(Int(rate)) decisions a second, \(Int(each)) ns each")
         }
 
-        @Test(
-            .bug("https://github.com/rule-codes/Issues/issues/426"),
-            arguments: [1, 8]
-        )
-        func `decisions a second by a limiter that holds a million keys, through its actor and a real clock`(tasks: Int) async throws {
-            let limiter = Clock.Limiter<UInt64, ContinuousClock>(try Self.limits(), clock: ContinuousClock())
-            for key in Array(0..<UInt64(Self.keys)) { _ = await limiter.attempt(for: key) }
-            #expect(await limiter.count == Self.keys)
-            let share = Self.decisions / tasks
-            let elapsed = await ContinuousClock().measure {
-                await withTaskGroup(of: Void.self) { group in
-                    for task in Array(0..<tasks) {
-                        group.addTask {
-                            var dice = Random.Splitmix64(dice: UInt64(task))
-                            for _ in 0..<share { _ = await limiter.attempt(for: UInt64.random(in: 0..<UInt64(Self.keys), using: &dice)) }
+        @Test(.bug("https://github.com/rule-codes/Issues/issues/426"))
+        func `decisions a second by a limiter that holds a million keys, through its actor and a real clock`() async throws {
+            for tasks in [1, 8] {
+                let limiter = Clock.Limiter<UInt64, ContinuousClock>(try Self.limits(), clock: ContinuousClock())
+                for key in Array(0..<UInt64(Self.keys)) { _ = await limiter.attempt(for: key) }
+                #expect(await limiter.count == Self.keys)
+                let share = Self.decisions / tasks
+                let elapsed = await ContinuousClock().measure {
+                    await withTaskGroup(of: Void.self) { group in
+                        for task in Array(0..<tasks) {
+                            group.addTask {
+                                var dice = Random.Splitmix64(dice: UInt64(task))
+                                for _ in 0..<share { _ = await limiter.attempt(for: UInt64.random(in: 0..<UInt64(Self.keys), using: &dice)) }
+                            }
                         }
                     }
                 }
+                Self.report("limiter, 2 limits, \(Self.keys) keys, \(tasks) task(s)", share * tasks, in: elapsed)
             }
-            Self.report("limiter, 2 limits, \(Self.keys) keys, \(tasks) task(s)", share * tasks, in: elapsed)
         }
     }
 #endif
