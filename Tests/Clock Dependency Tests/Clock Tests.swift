@@ -2,9 +2,10 @@
     import Clock_Concurrency
     import Clock_Dependency
     import Dependency_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
-    @Suite(.dependencies, .timeLimit(.minutes(1)))
+    @Suite(.dependencies, .hang)
     struct `Clock Tests` {
 
         @Test
@@ -40,7 +41,7 @@
             #expect(sleeps.elements == [.seconds(5)])
         }
 
-        @Test
+        @Test(.bug("https://github.com/rule-codes/Issues/issues/426"))
         func `Live, each key is the system's own clock of its name`() {
             withDependencies(mode: .live) {
                 @Dependency(\.continuous) var continuous

@@ -1,4 +1,5 @@
 import Clock
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 private final class OpaquePayload { var value = 0 }
@@ -76,7 +77,7 @@ func `deadline operations reuse any instant and its associated duration`() {
     #expect(Clock.Deadline(earliest).remaining(at: latest) == .zero)
 }
 
-@Test(.timeLimit(.minutes(1))) func `The time left stops where the instant's own duration cannot hold it`() async {
+@Test(.hang) func `The time left stops where the instant's own duration cannot hold it`() async {
     let latest = Clock.Deadline(TickInstant(tick: .max))
     #expect(latest.remaining(at: TickInstant(tick: 0)) == TickDuration(count: .max))
     await #expect(processExitsWith: .failure) {

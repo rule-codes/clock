@@ -12,7 +12,7 @@
     extension Allocations {
 
         // CEILING: A checked continuation keeps one instance, which reports a second resume.
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Clock.Test.Suspensions.wait(until:unless:) on a due deadline`() {
             let suspensions = Clock.Test.Suspensions<Int>(now: 0)
             let waiter = Waiter()

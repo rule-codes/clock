@@ -1,10 +1,11 @@
 import Clock_Concurrency
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 enum `Clock.Test.Suspensions Tests` {}
 
 extension `Clock.Test.Suspensions Tests` {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct `Clock.Test.Suspensions` {
         @MainActor
         final class Log {

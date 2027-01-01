@@ -1,13 +1,14 @@
 #if Dependency
     import Clock_Dependency
     import Dependency_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
     import Time
 
     @Suite
     struct `Wall Tests` {
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `live now reads the system wall clock`() {
             withDependencies(mode: .live) {
                 @Dependency(\.now) var wall
@@ -15,7 +16,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `test now is fixed`() {
             withDependencies(mode: .test) {
                 @Dependency(\.now) var wall
@@ -23,7 +24,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `an override fixes now`() {
             let instant = Time.Instant(secondsSinceUnixEpoch: 1_800_000_000)
             withDependencies {
@@ -34,7 +35,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `live suspending clock sleeps and the test one is immediate`() async throws {
             try await withDependencies(mode: .test) {
                 @Dependency(\.suspending) var clock

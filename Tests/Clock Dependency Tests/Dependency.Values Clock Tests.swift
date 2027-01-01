@@ -2,9 +2,16 @@
     import Clock_Concurrency
     import Clock_Dependency
     import Dependency_Test_Support
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
-    @Suite(.timeLimit(.minutes(1)))
+    private func passed(sleepingTwoSecondsOn clock: some Clock.`Protocol`<Swift.Duration>) async throws -> Swift.Duration {
+        let start = clock.now
+        try await clock.sleep(for: .seconds(2))
+        return start.duration(to: clock.now)
+    }
+
+    @Suite(.hang)
     struct `Values Tests` {
         @Suite struct Unit {}
         @Suite struct `Edge Case` {}
@@ -18,12 +25,9 @@
             try await withDependencies(mode: .test) {
                 @Dependency(\.clock) var clock
 
-                let wall = ContinuousClock()
-                let start = wall.now
-                try await clock.sleep(for: .seconds(2))
-                let elapsed = start.duration(to: wall.now)
+                let elapsed = try await passed(sleepingTwoSecondsOn: clock)
 
-                #expect(elapsed < .seconds(1))
+                #expect(elapsed == .seconds(2))
             }
         }
 
@@ -69,11 +73,9 @@
             try await withDependencies(mode: .test) {
                 @Dependency(\.continuous) var clock
 
-                let wall = ContinuousClock()
-                let start = wall.now
-                try await clock.sleep(for: .seconds(2))
+                let elapsed = try await passed(sleepingTwoSecondsOn: clock)
 
-                #expect(start.duration(to: wall.now) < .seconds(1))
+                #expect(elapsed == .seconds(2))
             }
         }
     }
@@ -96,12 +98,9 @@
         func `the dependency trait overrides the clock for a test`() async throws {
             @Dependency(\.clock) var clock
 
-            let wall = ContinuousClock()
-            let start = wall.now
-            try await clock.sleep(for: .seconds(2))
-            let elapsed = start.duration(to: wall.now)
+            let elapsed = try await passed(sleepingTwoSecondsOn: clock)
 
-            #expect(elapsed < .seconds(1))
+            #expect(elapsed == .seconds(2))
         }
 
         @MainActor

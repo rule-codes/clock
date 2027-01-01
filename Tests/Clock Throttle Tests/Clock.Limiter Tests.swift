@@ -2,19 +2,20 @@
     import Clock_Concurrency
     import Clock_Throttle
     import Throttle
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     enum `Throttle Tests` {}
 
     extension `Throttle Tests` {
-        @Suite(.timeLimit(.minutes(1)))
+        @Suite(.hang)
         struct `A limiter shares a table between tasks, and waits` {}
     }
 
     extension `Throttle Tests`.`A limiter shares a table between tasks, and waits` {
         @Test
         func `of attempts that arrive together, only the burst is admitted`() async throws {
-            let limiter = Clock.Limiter<Int, ContinuousClock>([try Throttle(1, per: .seconds(3600), burst: 100)], clock: ContinuousClock())
+            let limiter = Clock.Limiter<Int, Clock.Test>([try Throttle(1, per: .seconds(3600), burst: 100)], clock: Clock.Test())
             let admitted = await withTaskGroup(of: Int.self) { group in
                 for _ in 0..<64 {
                     group.addTask {

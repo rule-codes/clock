@@ -261,7 +261,7 @@
                 let longest = Duration.seconds(Int64.max)
                 let retry = Clock.Retry(limit: 1, backoff: try Throttle.Backoff(first: longest, ceiling: longest))
                 let task = Task.immediate {
-                    try await retry.run(on: ContinuousClock(), { () throws(Failure) in 1 }, again: { _ in .again })
+                    try await retry.run(on: Clock.Test(), { () throws(Failure) in 1 }, again: { _ in .again })
                 }
                 task.cancel()
                 await #expect(throws: Clock.Retry.Error<Failure>.cancelled) { _ = try await task.value }

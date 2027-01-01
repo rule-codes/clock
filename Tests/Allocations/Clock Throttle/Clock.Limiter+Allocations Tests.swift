@@ -25,7 +25,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Clock.Limiter.attempt(_:for:)`() async throws {
             let limiter = try Self.limiter()
             await Self.record("Clock.Limiter.attempt(_:for:)", expected: 0) {
@@ -33,7 +33,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Clock.Limiter.admission(_:for:)`() async throws {
             let limiter = try Self.limiter()
             await Self.record("Clock.Limiter.admission(_:for:)", expected: 0) {
@@ -41,7 +41,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Clock.Limiter.hold(_:for:)`() async throws {
             let limiter = try Self.limiter()
             await Self.record("Clock.Limiter.hold(_:for:)", expected: 0) {
@@ -49,7 +49,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Clock.Limiter.penalise(_:)`() async throws {
             let limiter = try Self.limiter()
             await Self.record("Clock.Limiter.penalise(_:)", expected: 0) {
@@ -57,7 +57,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Clock.Limiter.forgive(_:)`() async throws {
             let limiter = try Self.limiter()
             await Self.record("Clock.Limiter.forgive(_:)", expected: 0) {
@@ -65,7 +65,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Clock.Limiter.count`() async throws {
             let limiter = try Self.limiter()
             await Self.record("Clock.Limiter.count", expected: 0) {
@@ -81,7 +81,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Clock.Retry.run(on:_:again:)`() async throws {
             let retry = Clock.Retry(limit: 3, backoff: try Throttle.Backoff(first: .seconds(1), ceiling: .seconds(8)))
             let clock = Clock.Immediate()
@@ -90,7 +90,7 @@
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test
         func `Clock.Retry.run(on:jitter:using:_:again:)`() async throws {
             let retry = Clock.Retry(limit: 3, backoff: try Throttle.Backoff(first: .seconds(1), ceiling: .seconds(8)))
             let clock = Clock.Immediate()

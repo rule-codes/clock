@@ -2,10 +2,11 @@
     import Clock_Throttle
     import Random
     import Throttle
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     extension `Throttle Tests` {
-        @Suite(.serialized, .timeLimit(.minutes(1)))
+        @Suite(.serialized, .hang)
         struct Performance {}
     }
 
@@ -31,7 +32,10 @@
             print("benchmark: \(name): \(count) decisions in \(seconds) s: \(Int(rate)) decisions a second, \(Int(each)) ns each")
         }
 
-        @Test(arguments: [1, 8])
+        @Test(
+            .bug("https://github.com/rule-codes/Issues/issues/426"),
+            arguments: [1, 8]
+        )
         func `decisions a second by a limiter that holds a million keys, through its actor and a real clock`(tasks: Int) async throws {
             let limiter = Clock.Limiter<UInt64, ContinuousClock>(try Self.limits(), clock: ContinuousClock())
             for key in Array(0..<UInt64(Self.keys)) { _ = await limiter.attempt(for: key) }

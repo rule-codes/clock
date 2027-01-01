@@ -1,6 +1,7 @@
 #if os(macOS)
     import Compiler_Test_Support
     import Foundation
+    import Standard_Library_Extensions_Test_Support
     import Testing
 
     private final class CompilerBoundaryBundle: NSObject {}
@@ -40,7 +41,7 @@
             "cannot assign value of type 'Tagged<Time, Coordinate<1, Duration>>' to type 'Clock.Continuous.Instant' (aka 'Tagged<Clock.Continuous, Tagged<Time, Coordinate<1, Duration>>>')",
     ]
 
-    @Test(.timeLimit(.minutes(1)))
+    @Test(.hang)
     func `The compiler enforces domain and dimension boundaries`() throws {
         let fixtures = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent()

@@ -36,6 +36,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/random", branch: "main"),
         .package(url: "https://github.com/rule-codes/throttle", branch: "main"),
         .package(url: "https://github.com/rule-codes/lock", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -55,6 +56,7 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["Throttle"])),
                 .product(name: "Throttle", package: "throttle", condition: .when(traits: ["Throttle"])),
                 .product(name: "Random", package: "random", condition: .when(traits: ["Throttle"])),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions", condition: .when(traits: ["Throttle"])),
             ],
             path: "Tests/Clock Throttle Tests"
         ),
@@ -91,6 +93,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Clock Interposed"),
                 .target(name: "Clock Interposed Fixture"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Clock Interposed Tests"
         ),
@@ -120,6 +123,7 @@ let package = Package(
                 .product(name: "Tagged", package: "tagged"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Compiler Test Support", package: "compiler"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Clock Tests"
         ),
@@ -139,6 +143,7 @@ let package = Package(
                 .target(name: "Clock Dependency"),
                 .product(name: "Dependency Test Support", package: "dependency", condition: .when(traits: ["Dependency"])),
                 .product(name: "Time", package: "time"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Clock Dependency Tests"
         ),
@@ -147,6 +152,7 @@ let package = Package(
             dependencies: [
                 .target(name: "Clock Concurrency"),
                 .product(name: "Time", package: "time"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
             path: "Tests/Clock Concurrency Tests"
         ),

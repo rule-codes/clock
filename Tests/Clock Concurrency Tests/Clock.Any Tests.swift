@@ -1,11 +1,12 @@
 import Clock_Concurrency
+import Standard_Library_Extensions_Test_Support
 import Testing
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.hang)
 struct `Clock.Any Tests` {
     @Test
     func `the resolution is that of the wrapped clock, and zero when it states none`() {
-        #expect(Clock.`Any`(ContinuousClock()).minimumResolution == ContinuousClock().minimumResolution)
+        #expect(Clock.`Any`(Refusing()).minimumResolution == .nanoseconds(7))
         #expect(Clock.`Any`(Clock.Immediate()).minimumResolution == .zero)
     }
 
@@ -64,13 +65,13 @@ struct `Clock.Any Tests` {
 
 private struct Refusing: _Concurrency.Clock {
     struct Refusal: Swift.Error {
-        let deadline: ContinuousClock.Instant
+        let deadline: Clock.Test.Instant
     }
 
-    let now = ContinuousClock.now
+    let now = Clock.Test().now
     let minimumResolution = Duration.nanoseconds(7)
 
-    func sleep(until deadline: ContinuousClock.Instant, tolerance: Duration?) async throws {
+    func sleep(until deadline: Clock.Test.Instant, tolerance: Duration?) async throws {
         throw Refusal(deadline: deadline)
     }
 }

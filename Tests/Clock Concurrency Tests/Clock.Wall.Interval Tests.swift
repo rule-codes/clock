@@ -1,9 +1,10 @@
 import Clock_Concurrency
+import Standard_Library_Extensions_Test_Support
 import Testing
 import Time
 
 @MainActor
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.hang)
 struct `Clock.Wall.Interval Tests` {
     @Test
     func `an interval is longer than zero`() {

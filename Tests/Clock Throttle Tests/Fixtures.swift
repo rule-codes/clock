@@ -10,12 +10,13 @@
 
     struct Reporting: Clock.`Protocol` {
         let sleeping: AsyncStream<Void>.Continuation
+        let clock = Clock.Test()
 
-        var now: ContinuousClock.Instant { ContinuousClock().now }
+        var now: Clock.Test.Instant { clock.now }
 
-        func sleep(until deadline: ContinuousClock.Instant, tolerance: Swift.Duration?) async throws {
+        func sleep(until deadline: Clock.Test.Instant, tolerance: Swift.Duration?) async throws {
             sleeping.yield()
-            try await ContinuousClock().sleep(until: deadline, tolerance: tolerance)
+            try await clock.sleep(until: deadline, tolerance: tolerance)
         }
     }
 

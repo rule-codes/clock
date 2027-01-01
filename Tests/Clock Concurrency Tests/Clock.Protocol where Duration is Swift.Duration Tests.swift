@@ -1,7 +1,8 @@
 import Clock_Concurrency
+import Standard_Library_Extensions_Test_Support
 import Testing
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.hang)
 struct `Clock.Protocol where Duration is Swift.Duration Tests` {
     static let start = Clock.Test().now
 
@@ -24,7 +25,7 @@ struct `Clock.Protocol where Duration is Swift.Duration Tests` {
         #expect(Clock.Test().deadline(in: limit) == deadline)
     }
 
-    @Test(arguments: endless)
+    @Test(.bug("https://github.com/rule-codes/Issues/issues/426"), arguments: endless)
     func `work within a limit that no clock can reach gives its value`(limit: Duration) async throws {
         #expect(try await ContinuousClock().within(limit) { 7 } == 7)
         let clock = Clock.Test()
@@ -32,7 +33,7 @@ struct `Clock.Protocol where Duration is Swift.Duration Tests` {
         try clock.check()
     }
 
-    @Test
+    @Test(.bug("https://github.com/rule-codes/Issues/issues/426"))
     func `work within a limit far below zero starts cancelled`() async throws {
         #expect(try await ContinuousClock().within(Duration(attoseconds: .min)) { Task.isCancelled })
         let clock = Clock.Test()
@@ -40,7 +41,7 @@ struct `Clock.Protocol where Duration is Swift.Duration Tests` {
         try clock.check()
     }
 
-    @Test(arguments: endless)
+    @Test(.bug("https://github.com/rule-codes/Issues/issues/426"), arguments: endless)
     func `a sleep that no clock can reach lasts until it is cancelled`(limit: Duration) async {
         let continuous = Task.immediate { try await ContinuousClock().sleep(for: limit) }
         let test = Task.immediate { try await Clock.Test().sleep(for: limit) }
@@ -50,7 +51,7 @@ struct `Clock.Protocol where Duration is Swift.Duration Tests` {
         await #expect(throws: CancellationError.self) { try await test.value }
     }
 
-    @Test
+    @Test(.bug("https://github.com/rule-codes/Issues/issues/426"))
     func `a sleep for a time far below zero is over at once`() async throws {
         try await ContinuousClock().sleep(for: Duration(attoseconds: .min))
         let clock = Clock.Test()
@@ -58,7 +59,7 @@ struct `Clock.Protocol where Duration is Swift.Duration Tests` {
         try clock.check()
     }
 
-    @Test(arguments: endless)
+    @Test(.bug("https://github.com/rule-codes/Issues/issues/426"), arguments: endless)
     func `an interval that no clock can reach allows one pass`(interval: Duration) async {
         let task = Task.immediate { () -> Int in
             var passes = 0

@@ -1,4 +1,5 @@
 import Clock_Concurrency
+import Standard_Library_Extensions_Test_Support
 import Synchronization
 import Testing
 
@@ -30,7 +31,7 @@ extension `Clock.Hosted Tests` {
 }
 
 extension `Clock.Hosted Tests` {
-    @Suite(.timeLimit(.minutes(1)))
+    @Suite(.hang)
     struct Test {
         @Test
         func `now follows the host's elapsed time`() {

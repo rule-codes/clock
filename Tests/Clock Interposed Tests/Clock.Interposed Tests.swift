@@ -1,8 +1,9 @@
 #if Interposed
     #if canImport(Darwin)
+        import Standard_Library_Extensions_Test_Support
         import Testing
 
-        @Suite(.timeLimit(.minutes(2))) struct `Clock.Interposed Tests` {
+        @Suite(.hang) struct `Clock.Interposed Tests` {
             @Test func `until the clock is frozen the machine's clock runs through and it cannot be moved, and once frozen the four readings stand still while the wall clock runs`() {
                 let found = Fixture.run(["clock"], inserting: true)
                 #expect(found["status"] == ["exit 0"] && found["stderr"] == nil, "\(found["status"] ?? []) \(found["stderr"] ?? [])")

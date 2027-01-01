@@ -147,7 +147,7 @@ struct `Clock.Wall Tests` {
         await #expect(throws: CancellationError.self) { try await task.value }
     }
 
-    @Test
+    @Test(.bug("https://github.com/rule-codes/Issues/issues/426"))
     func `a short sleep on the system's clock ends after its instant`() async throws {
         let start = ContinuousClock.now
         let wall = Clock.Wall(read: {

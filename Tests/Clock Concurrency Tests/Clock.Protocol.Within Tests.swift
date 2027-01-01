@@ -1,8 +1,9 @@
 import Clock_Concurrency
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @MainActor
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.hang)
 struct `Clock.Protocol.within Tests` {
     enum Cut: Swift.Error { case cut }
 
