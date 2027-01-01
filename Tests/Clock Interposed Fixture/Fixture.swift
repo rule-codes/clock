@@ -2,7 +2,7 @@
     #if canImport(Darwin)
         import Darwin
         import Clock_Interposed
-        #if canImport(QuartzCore)
+        #if canImport(QuartzCore) && !os(watchOS)
             import QuartzCore
         #endif
 
@@ -12,7 +12,12 @@
             static func line(_ key: String, _ value: Any) { print("\(key)=\(value)") }
 
             static func readings() -> [Double] {
-                [Double(mach_absolute_time()), Double(mach_continuous_time()), Double(mach_approximate_time()), CACurrentMediaTime()]
+                let ticks = [Double(mach_absolute_time()), Double(mach_continuous_time()), Double(mach_approximate_time())]
+                #if os(watchOS)
+                    return ticks
+                #else
+                    return ticks + [CACurrentMediaTime()]
+                #endif
             }
 
             static func wall() -> Double {
@@ -68,7 +73,9 @@
                 line("absolute", nanoseconds(moved[0] - frozen[0]))
                 line("continuous", nanoseconds(moved[1] - frozen[1]))
                 line("approximate", nanoseconds(moved[2] - frozen[2]))
-                line("media", abs(moved[3] - frozen[3] - 1) < 0.000_001)
+                #if !os(watchOS)
+                    line("media", abs(moved[3] - frozen[3] - 1) < 0.000_001)
+                #endif
                 line("elapsed", clock.elapsed == .seconds(1) && clock.now == at(.seconds(1)))
                 usleep(40_000)
                 line("held", moved == readings())
