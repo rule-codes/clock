@@ -13,6 +13,7 @@ let package = Package(
     ],
     products: [
         .library(name: "Clock", targets: ["Clock"]),
+        .library(name: "Clock Test Support", targets: ["Clock Test Support"]),
         .library(name: "Clock Concurrency", targets: ["Clock Concurrency"]),
         .library(name: "Clock Dependency", targets: ["Clock Dependency"]),
         .library(name: "Clock Throttle", targets: ["Clock Throttle"]),
@@ -147,10 +148,19 @@ let package = Package(
             ],
             path: "Tests/Clock Dependency Tests"
         ),
+        .target(
+            name: "Clock Test Support",
+            dependencies: [
+                .target(name: "Clock"),
+                .target(name: "Clock Concurrency"),
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "Clock Concurrency Tests",
             dependencies: [
                 .target(name: "Clock Concurrency"),
+                .target(name: "Clock Test Support"),
                 .product(name: "Time", package: "time"),
                 .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ],
